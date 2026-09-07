@@ -31,7 +31,7 @@
     drift:    0.24,              /* slow wander when nobody is touching    */
     friction: 0.93,              /* tail after a drag                      */
     wheel:    1.15,
-    tile:     [1.78, 1.78],      /* tile size against the window: the air  */
+    tile:     [1.62, 1.62],      /* tile size against the window: the air  */
     tall:     1.2,               /* cap on a plate's height, times width   */
     grain:    1.7                /* source pixels per css pixel, at least  */
   };
@@ -50,7 +50,7 @@
     const vh = window.innerHeight;
     const narrow = vw < 760;
 
-    baseWidth = narrow ? vw * 0.62 : Math.min(380, vw * 0.26);
+    baseWidth = narrow ? vw * 0.66 : Math.min(440, vw * 0.30);
 
     let maxW = 0, maxH = 0;
 
@@ -131,7 +131,10 @@
          wants the 720 — a fifth of the area the desktop needs. Serving the
          large one to a phone cost several seconds on a mobile connection,
          and the signature was left waiting for it. */
-      const small = item.src.replace(".jpg", "-sm.jpg");
+      /* the small copy sits beside the full one, whatever the extension:
+         drawings are png now, photographs are still jpg */
+      const dot = item.src.lastIndexOf(".");
+      const small = item.src.slice(0, dot) + "-sm" + item.src.slice(dot);
       /* Held back, not loaded. The signature writes on an idle page and the
          plates start arriving once the pen is down — see the bottom of the
          file. Sources sit in data- until then. */

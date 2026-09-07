@@ -18,11 +18,10 @@
      closest match in metrics and colour. */
   --font-sans: "Nirmala UI", "Source Sans 3", "Segoe UI", system-ui,
                -apple-system, sans-serif;
+  /* Nirmala UI ships no semibold, so a bold tab would be synthesised and
+     look smeared. Source Sans 3 carries a real 600 and takes over for it. */
+  --font-bold: "Source Sans 3", "Nirmala UI", "Segoe UI", system-ui, sans-serif;
 
-  /* The tabs are written out by hand when you hover them. Open fonts.html
-     to compare the candidates; to change it, edit the name here and match
-     the Google Fonts link at the top of each page. */
-  --font-hand: "Indie Flower", "Segoe Script", cursive;
 
   --header-h: 78px;
   --gutter:   clamp(18px, 3.4vw, 52px);
@@ -93,55 +92,42 @@ a { color: inherit; text-decoration: none; }
   color: var(--ink);
 }
 
-/* both hands share one grid cell, so nothing shifts on hover */
+/* the word and its reserved bold share one grid cell */
 .nav-item > span {
   grid-area: 1 / 1;
   white-space: nowrap;
 }
 
-/* the set type: uppercase and widely tracked. The uppercase belongs here
-   and not on the shared rule, or it would win against the writing, which
-   is lowercase the way anna signs. */
-.set {
+/* A tab thickens under the cursor and does nothing else — no second hand,
+   no change of colour. The handwriting is kept for the signature alone, so
+   that what anna actually wrote stays distinct from what is set in type. */
+.nav-item span {
   font-family: var(--font-sans);
   font-weight: 400;
   font-size: 13px;
   letter-spacing: .19em;
   text-transform: uppercase;
-  /* On the way back the set type waits for the writing to finish rubbing
-     itself out, instead of surfacing underneath it half way through. */
-  transition: opacity 170ms ease 470ms;
+  transition: font-weight 160ms ease;
 }
 
-/* The word is written out from the left rather than simply appearing:
-   the same idea as the signature in the intro, at the top of the page.
-   A clip travelling left to right is what does it, so it works with a
-   typeface instead of needing every letter drawn as a path. */
-.hand {
-  font-family: var(--font-hand);
-  font-size: 19px;
-  letter-spacing: .01em;
-  color: var(--brown);
-  /* Slack above and below: the clip must only travel sideways, or it
-     shaves the tail of the j and the top of the b and the t. */
-  clip-path: inset(-40% 101% -40% 0);
-  transition: clip-path 460ms cubic-bezier(.32, .08, .3, 1);
-  /* warn the compositor, or Safari rasterises the text afresh each frame */
-  will-change: clip-path;
+/* The bold weight is reserved in a hidden copy of the word, so the tab is
+   already as wide as its heaviest state and the row never reflows. */
+.nav-item::after {
+  content: attr(data-label);
+  grid-area: 1 / 1;
+  font-family: var(--font-bold);
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: .19em;
+  text-transform: uppercase;
+  visibility: hidden;
 }
 
-.nav-item:hover .set,
-.nav-item:focus-visible .set,
-.nav-item[aria-current="page"] .set { opacity: 0; transition-delay: 0ms; }
-
-/* a hair past the edge, so the last letter is never shaved */
-.nav-item:hover .hand,
-.nav-item:focus-visible .hand,
-.nav-item[aria-current="page"] .hand { clip-path: inset(-40% -4% -40% 0); }
-
-@media (prefers-reduced-motion: reduce) {
-  .hand { transition-duration: 1ms; }
-  .set  { transition-delay: 0ms; }
+.nav-item:hover span,
+.nav-item:focus-visible span,
+.nav-item[aria-current="page"] span {
+  font-family: var(--font-bold);
+  font-weight: 600;
 }
 
 .nav-item:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
@@ -188,7 +174,6 @@ a { color: inherit; text-decoration: none; }
   .mark { width: 28px; }
   .nav { gap: 14px; }
   .set  { font-size: 10.5px; letter-spacing: .1em; }
-  .hand { font-size: 16px; }
 
   .readout { max-width: 60vw; font-size: 11px; }
   .colophon { display: none; }
@@ -197,12 +182,5 @@ a { color: inherit; text-decoration: none; }
 @media (max-width: 390px) {
   .nav { gap: 10px; }
   .set  { font-size: 9.5px; letter-spacing: .07em; }
-  .hand { font-size: 14px; }
 }
 
-/* Al tocco non esiste il passaggio del mouse: il tap accende comunque
-   :hover, e il ritaglio animato sul testo è lento su Safari mobile.
-   Sul telefono la grafia compare e basta, senza scriversi. */
-@media (hover: none) {
-  .hand { transition: none; will-change: auto; }
-}

@@ -45,6 +45,8 @@ def curve(src, dst):
     return np.where(x <= src, below, above).clip(0, 255).round().astype(np.uint8)
 
 
+# Only the jpgs. The drawings are png with real transparency now: they have
+# no ground to match, and running them through this would flatten it.
 rows = re.findall(
     r'src: "assets/img/([\w-]+)\.jpg",.*?kind: "(\w+)",(\s+ground: "white",)?',
     open("assets/js/plates.js", encoding="utf-8").read())
