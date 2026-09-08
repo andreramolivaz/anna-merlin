@@ -15,10 +15,13 @@ html.works, html.works body { height: auto; overflow: visible; }
            clamp(70px, 14vw, 150px);
 }
 
+/* Three across at every width. The squares shrink with the screen rather
+   than the rows reflowing, so the index keeps the same shape on a phone
+   as on a laptop. */
 .works-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: clamp(20px, 3.4vw, 44px) clamp(16px, 2.6vw, 34px);
+  gap: clamp(14px, 3.4vw, 44px) clamp(8px, 2.6vw, 34px);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -49,8 +52,10 @@ html.works, html.works body { height: auto; overflow: visible; }
 .work-card:focus-visible .work-shot img { transform: scale(1.03); }
 
 .work-name {
-  margin: 12px 0 0;
-  font-size: clamp(15px, 2vw, 18px);
+  margin: clamp(7px, 1.2vw, 12px) 0 0;
+  /* at three across on a 390px screen a column is about 110px, so the name
+     has to come down with it or it wraps into three lines */
+  font-size: clamp(11px, 2.6vw, 18px);
   font-weight: 300;
   line-height: 1.3;
   transition: font-weight 160ms ease;
@@ -63,9 +68,9 @@ html.works, html.works body { height: auto; overflow: visible; }
 }
 
 .work-meta {
-  margin: 3px 0 0;
-  font-size: 10.8px;
-  letter-spacing: .1em;
+  margin: 2px 0 0;
+  font-size: clamp(8.5px, 1.7vw, 10.8px);
+  letter-spacing: .08em;
   text-transform: uppercase;
   color: var(--ink-soft);
 }
@@ -151,7 +156,7 @@ html.works, html.works body { height: auto; overflow: visible; }
 
 .back {
   display: inline-block;
-  margin-top: clamp(40px, 7vw, 70px);
+  margin: 0 0 clamp(20px, 3.4vw, 34px);
   font-size: 11px;
   letter-spacing: .19em;
   text-transform: uppercase;
@@ -164,14 +169,12 @@ html.works, html.works body { height: auto; overflow: visible; }
 }
 
 @media (max-width: 900px) {
-  .works-grid { grid-template-columns: repeat(2, 1fr); }
   .project-rest { columns: 2; }
 }
 
 @media (max-width: 560px) {
-  /* one per row on a phone: two squares side by side leaves each too small
-     to read a plan in, and this page is meant for looking */
-  .works-grid { grid-template-columns: 1fr; gap: 26px; }
+  /* the index stays three across; only the pictures inside a project drop
+     to one column, because those are meant to be read */
   .project-rest { columns: 1; }
 
   .project-head {
