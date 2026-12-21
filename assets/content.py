@@ -133,6 +133,11 @@ PROJECTS = [
        "certain moments, these planes touch — either meeting the ground for structural "
        "clarity or reaching down to the sea floor to create visual and spatial anchors.",
   blocks=[
+    # Twelve silent seconds built from the two plans themselves: they lie
+    # flat, the view tilts, and the roof plane lifts off the ground plane.
+    # The project is two interdependent planes, so the motion says what the
+    # text says. Made by assets/motion/stage.html, recorded frame by frame.
+    ("film", "topo-on-topo", "the two planes", None),
     ("row", [("topo-on-topo-01", "roof plan"), ("topo-on-topo-02", "ground plan")]),
     ("para",
      "The openings carved into the upper plane allow rainwater to filter through. As it "

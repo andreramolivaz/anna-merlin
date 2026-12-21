@@ -245,3 +245,19 @@ html.works, html.works body { height: auto; overflow: visible; }
     align-items: start;
   }
 }
+
+/* --- a short loop in place of a plate -------------------------------- */
+
+.film {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* The film is drawn on the page colour, so it must not announce itself
+     as a video: no frame, no rounded corner, nothing that reads as a
+     player. It is a drawing that happens to move. */
+  background: var(--paper);
+}
+
+/* Only when it is handed back to the visitor, under reduced motion, does
+   it get the room a control bar needs. */
+.film[controls] { background: var(--paper); }

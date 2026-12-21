@@ -43,6 +43,23 @@ def picture(stem, alt, cls=""):
             f'       alt="{alt}">')
 
 
+def film(stem, cap):
+    """A short silent loop in place of a plate.
+
+    Muted, looping and inline, because it is a drawing that moves rather
+    than a film someone chose to watch — a play button would ask a
+    question the page does not need to ask. The poster is the first frame,
+    so the page shows the right thing before a byte of video has arrived,
+    and anyone who has asked for less motion is given the controls and is
+    left alone (`assets/js/film.js`)."""
+    w, h, _ = size(f"{stem}-poster")
+    return (f'<video class="film" autoplay muted loop playsinline\n'
+            f'       poster="assets/img/{stem}-poster.jpg"\n'
+            f'       width="{w}" height="{h}" aria-label="{cap}">\n'
+            f'        <source src="assets/video/{stem}.mp4" type="video/mp4">\n'
+            f'      </video>')
+
+
 def caption(text, note):
     out = ""
     if text:
@@ -157,10 +174,17 @@ def project_page(p):
             out.append(f"""      <li class="row">
         {figs}
       </li>""")
+        elif block[0] == "film":
+            _, stem, cap, note = block
+            out.append(f"""      <li><figure>{film(stem, cap or p['title'])}{caption(cap, note)}
+      </figure></li>""")
         elif block[0] == "para":
             out.append(f'      <li class="said"><p>{block[1]}</p></li>')
 
-    out.append("    </ul>\n\n  </main>\n\n</body>\n</html>\n")
+    out.append("    </ul>\n\n  </main>\n")
+    if any(b[0] == "film" for b in p["blocks"]):
+        out.append('  <script src="assets/js/film.js" defer></script>')
+    out.append("\n</body>\n</html>\n")
     return "\n".join(out)
 
 
