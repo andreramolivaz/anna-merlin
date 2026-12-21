@@ -255,3 +255,26 @@ html.about, html.about body { height: auto; overflow: visible; }
   .reach { margin-left: 0; gap: 12px 22px; }
 }
 
+
+/* --- softwares ------------------------------------------------------ */
+
+/* Names, not entries: there is no role, year or city to hang on them, so
+   they run on as a line rather than pretending to be a table. */
+.softwares {
+  grid-column: 2;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px clamp(20px, 3.2vw, 38px);
+}
+
+.softwares li {
+  font-size: clamp(15px, 2.1vw, 18px);
+  font-weight: 300;
+  line-height: 1.5;
+}
+
+/* Space keeps them apart, as everywhere else on this page. Rules between
+   them wrapped badly and were louder than the names. */

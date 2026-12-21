@@ -1,17 +1,21 @@
 /* =========================================================
-   works — an index, and the pages behind it
+   works — the index, the pages behind it, and explorations
 
-   The index is a plain grid of squares: a picture and a name under it.
-   Nothing hovers into anything else; the name thickens, as everywhere
-   else on the site.
+   The index is a plain grid of squares: a picture and the studio under it.
+   Nothing hovers into anything else; the name thickens, as everywhere else
+   on the site.
    ========================================================= */
 
 html.works, html.works body { height: auto; overflow: visible; }
 
+/* The page runs wider than the rest of the site and keeps a narrow gutter,
+   so the squares on the index are large and a plan on a project page is
+   big enough to read. */
 .works-page {
-  max-width: 1120px;
+  max-width: 1360px;
   margin: 0 auto;
-  padding: calc(var(--header-h) + clamp(34px, 8vw, 96px)) var(--gutter)
+  padding: calc(var(--header-h) + clamp(28px, 6vw, 70px))
+           clamp(16px, 2.6vw, 36px)
            clamp(70px, 14vw, 150px);
 }
 
@@ -21,7 +25,7 @@ html.works, html.works body { height: auto; overflow: visible; }
 .works-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: clamp(14px, 3.4vw, 44px) clamp(8px, 2.6vw, 34px);
+  gap: clamp(16px, 2.8vw, 38px) clamp(9px, 1.7vw, 22px);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -52,10 +56,10 @@ html.works, html.works body { height: auto; overflow: visible; }
 .work-card:focus-visible .work-shot img { transform: scale(1.03); }
 
 .work-name {
-  margin: clamp(7px, 1.2vw, 12px) 0 0;
-  /* at three across on a 390px screen a column is about 110px, so the name
+  margin: clamp(8px, 1.2vw, 13px) 0 0;
+  /* at three across on a 390px screen a column is about 115px, so the name
      has to come down with it or it wraps into three lines */
-  font-size: clamp(11px, 2.6vw, 18px);
+  font-size: clamp(11px, 2.6vw, 19px);
   font-weight: 300;
   line-height: 1.3;
   transition: font-weight 160ms ease;
@@ -68,8 +72,8 @@ html.works, html.works body { height: auto; overflow: visible; }
 }
 
 .work-meta {
-  margin: 2px 0 0;
-  font-size: clamp(8.5px, 1.7vw, 10.8px);
+  margin: 3px 0 0;
+  font-size: clamp(8px, 1.55vw, 10.8px);
   letter-spacing: .08em;
   text-transform: uppercase;
   color: var(--ink-soft);
@@ -83,7 +87,7 @@ html.works, html.works body { height: auto; overflow: visible; }
 
 .project-head {
   display: grid;
-  grid-template-columns: 1fr clamp(220px, 26vw, 330px);
+  grid-template-columns: 1fr clamp(240px, 28vw, 380px);
   gap: clamp(18px, 4vw, 56px);
   align-items: end;
   margin-bottom: clamp(24px, 4vw, 40px);
@@ -109,49 +113,72 @@ html.works, html.works body { height: auto; overflow: visible; }
 .project-facts dt { color: var(--brown); }
 .project-facts dd { margin: 0; color: var(--ink-soft); }
 
-.project-note {
-  max-width: 56ch;
-  margin: 0 0 clamp(30px, 5vw, 54px);
+/* Justified, so the paragraph sits as one clean block against the plates
+   below it. Hyphenation comes with it: without it, justifying a column
+   this narrow opens rivers of white between the words. */
+.project-note,
+.project-plates .said p {
+  max-width: 62ch;
+  text-align: justify;
+  hyphens: auto;
+  -webkit-hyphens: auto;
   font-size: clamp(14.5px, 1.8vw, 16px);
   line-height: 1.8;
   color: var(--ink-soft);
 }
 
-.project-hero { margin: 0 0 clamp(14px, 2.4vw, 26px); }
+.project-note { margin: 0 0 clamp(34px, 5vw, 60px); }
 
-.project-hero img,
-.project-rest img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-/* Columns rather than a grid. Plans, sketches and photographs are all
-   different shapes, and in a grid every row grows to its tallest picture
-   and leaves holes under the rest. Columns let each one keep its own
-   height and pack against the one above. */
-.project-rest {
-  columns: 3;
-  column-gap: clamp(12px, 2.2vw, 26px);
+/* One picture to a row, in the order her document puts them, because a
+   plan or a section is only worth showing if it can be read. Two go side
+   by side where the document pairs them. */
+.project-plates {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.project-rest li {
-  break-inside: avoid;
-  margin-bottom: clamp(12px, 2.2vw, 26px);
+.project-plates > li { margin: 0 0 clamp(28px, 4.4vw, 64px); }
+.project-plates figure { margin: 0; }
+
+.project-plates img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
-.project-rest figure { margin: 0; }
+/* a pair: either one caption under both, or a caption each */
+.project-plates .duo,
+.project-plates .row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(10px, 1.8vw, 24px);
+  align-items: end;
+}
 
-.project-rest figcaption,
-.project-hero figcaption {
-  margin-top: 7px;
+.project-plates .duo figcaption { grid-column: 1 / -1; }
+
+.project-plates .said { max-width: 62ch; margin-top: clamp(-14px, -1vw, -6px); }
+.project-plates .said p { margin: 0; }
+
+.project-plates figcaption {
+  margin-top: 9px;
   font-size: 10.8px;
   letter-spacing: .1em;
   text-transform: uppercase;
   color: var(--ink-soft);
+}
+
+/* a line of hers under a caption: same size, set normally, so it reads as
+   a sentence rather than as more label */
+.plate-note {
+  display: block;
+  max-width: 62ch;
+  margin-top: 6px;
+  font-size: 13.5px;
+  letter-spacing: 0;
+  text-transform: none;
+  line-height: 1.7;
 }
 
 .back {
@@ -168,14 +195,49 @@ html.works, html.works body { height: auto; overflow: visible; }
   font-weight: 600;
 }
 
-@media (max-width: 900px) {
-  .project-rest { columns: 2; }
+/* =========================================================
+   explorations
+   ========================================================= */
+
+.exp-title {
+  margin: 0 0 clamp(26px, 5vw, 48px);
+  font-size: clamp(28px, 5vw, 46px);
+  font-weight: 300;
+  line-height: 1.05;
+}
+
+.exp-list {
+  margin: 0 0 clamp(34px, 6vw, 60px);
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid rgba(23, 22, 20, .12);
+  max-width: 62ch;
+}
+
+.exp-list li {
+  padding: clamp(14px, 2.2vw, 22px) 0;
+  border-bottom: 1px solid rgba(23, 22, 20, .12);
+}
+
+.exp-name {
+  font-size: clamp(17px, 2.6vw, 24px);
+  font-weight: 300;
+}
+
+.exp-note {
+  margin: 0;
+  max-width: 62ch;
+  font-size: 11px;
+  letter-spacing: .19em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
 }
 
 @media (max-width: 560px) {
   /* the index stays three across; only the pictures inside a project drop
      to one column, because those are meant to be read */
-  .project-rest { columns: 1; }
+  .project-plates .duo,
+  .project-plates .row { grid-template-columns: 1fr; }
 
   .project-head {
     grid-template-columns: 1fr;

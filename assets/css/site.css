@@ -58,22 +58,16 @@ a { color: inherit; text-decoration: none; }
   height: var(--header-h);
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 0 var(--gutter);
+  /* The wordmark has gone from the header: her signature now belongs to the
+     intro alone, and the browser tab carries the square. The tabs keep the
+     side they have always been on, and the extra room is what lets a fourth
+     one sit beside them on a phone. */
+  justify-content: flex-end;
+  padding: 0 clamp(16px, 2.6vw, 36px);
   pointer-events: none;
 }
 
 .site-header > * { pointer-events: auto; }
-
-.mark {
-  display: block;
-  width: 38px;
-  color: var(--mark);
-  transition: color 260ms ease;
-}
-
-.mark svg { display: block; width: 100%; height: auto; }
-.mark:hover { color: var(--ink); }
 
 /* --- the tabs change hand ---------------------------------------- */
 
@@ -171,16 +165,23 @@ a { color: inherit; text-decoration: none; }
 @media (max-width: 760px) {
   :root { --header-h: 62px; }
 
-  .mark { width: 28px; }
-  .nav { gap: 14px; }
-  .set  { font-size: 10.5px; letter-spacing: .1em; }
+  .nav { gap: 13px; }
+  .nav-item span, .nav-item::after { font-size: 11.5px; letter-spacing: .13em; }
 
   .readout { max-width: 60vw; font-size: 11px; }
   .colophon { display: none; }
 }
 
-@media (max-width: 390px) {
-  .nav { gap: 10px; }
-  .set  { font-size: 9.5px; letter-spacing: .07em; }
+/* Four tabs, and "explorations" is twelve letters: on the narrowest phones
+   the row has to give up tracking before it gives up a tab. */
+@media (max-width: 430px) {
+  .nav { gap: 9px; }
+  .nav-item { padding: 8px 0; }
+  .nav-item span, .nav-item::after { font-size: 10px; letter-spacing: .06em; }
+}
+
+@media (max-width: 350px) {
+  .nav { gap: 7px; }
+  .nav-item span, .nav-item::after { font-size: 9px; letter-spacing: .03em; }
 }
 

@@ -118,7 +118,7 @@
       if (copy === 0) {
         el.setAttribute(
           "aria-label",
-          `${item.title} — ${item.project}, ${item.year}. Open full view`
+          `${label(item)}. Open full view`
         );
       } else {
         el.tabIndex = -1;
@@ -311,8 +311,17 @@
 
   /* ---------------------------------------------------------- caption */
 
+  /* A plate on the welcome field carries only what it is. Where a plate
+     does name its project and year, those are shown under it; the field
+     works either way, so neither has to be filled in to add a picture. */
   function caption(item) {
-    return `<b>${item.title}</b><br>${item.project} <span>·</span> ${item.year}`;
+    if (!item.project) return `<b>${item.title}</b>`;
+    return `<b>${item.title}</b><br>${item.project}` +
+           (item.year ? ` <span>·</span> ${item.year}` : "");
+  }
+
+  function label(item) {
+    return item.project ? `${item.title} — ${item.project}` : item.title;
   }
 
   /* Touch has no "over": the caption and the stepping back of the other
@@ -344,7 +353,7 @@
   function open(i) {
     const p = plates[i];
     lensImg.src = p.item.src;
-    lensImg.alt = `${p.item.title} — ${p.item.project}`;
+    lensImg.alt = label(p.item);
     /* the same courtesy in full view: never shown wider than it really is.
        As a custom property, so the stylesheet can still cap it to the
        viewport — an inline max-width would win and overflow a phone. */

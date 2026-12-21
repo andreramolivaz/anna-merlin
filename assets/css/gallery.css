@@ -148,3 +148,20 @@ html.intro-up .stage { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .stage, .lens { transition-duration: 1ms; }
 }
+
+/* A breath of paper under the tabs. With the wordmark gone they sit alone
+   over a plane that keeps moving, and a sketch drifting beneath them was
+   enough to make the row hard to read. The gradient has no edge of its
+   own, so nothing reads as a bar. */
+.site-header::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(var(--header-h) + 34px);
+  background: linear-gradient(to bottom,
+              var(--paper) 0%,
+              rgba(239, 238, 236, .92) 42%,
+              rgba(239, 238, 236, 0) 100%);
+  pointer-events: none;
+  z-index: -1;
+}

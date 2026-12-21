@@ -5,63 +5,48 @@ host, or run it locally with
 
     python3 -m http.server
 
-`index.html` is the way in.
+`index.html` is the way in. `.nojekyll` sits in the root because GitHub
+Pages otherwise runs the repo through Jekyll.
 
 ## Pages
 
 | file | what it does |
 |---|---|
-| `index.html` | the home page: the signature, then the field of plates |
-| `projects.html` | placeholder, still to write |
-| `about.html` | placeholder, still to write |
-| `home.html` | a doorway that sends you to `index.html` |
-| `fonts.html` | a workbench for picking the tab hand; delete when done |
+| `index.html` | the welcome page: the signature, then the field of plates |
+| `works.html` | the index of projects — three squares to a row |
+| `work-<slug>.html` | one project each, seven of them |
+| `explorations.html` | bamboo u, bench, plaster & moss — named, awaiting pictures |
+| `cv.html` | education, experience, workshops, softwares |
 
-The mark also appears in the browser tab and on a phone home screen:
-`assets/img/favicon.svg` plus the pngs beside it, and `site.webmanifest`.
-The icon is the mark on a paper tile rather than bare, because browser
-chrome is often dark and a taupe mark on dark disappears.
+The seven project pages and the index are **generated**, not hand-written,
+because seven pages that have to agree with one another drift apart within a
+week. Everything they say lives in `assets/content.py`; `assets/build-site.py`
+writes the html from it and regenerates `assets/js/plates.js` at the same
+time. Edit the content file, then run
 
-The signature used to be a page of its own, which meant it only played
-when someone arrived by the front door — reload the gallery and you never
-saw it. It now sits on top of the home page as an overlay, so it plays on
-every load and every reload. Click or tap skips it.
+    cd <site root> && PYTHONPATH=assets python3 assets/build-site.py .
 
-The writing is a main-thread animation — every frame redraws a mask — so
-what it needs is an idle page. It gets one by ordering, not by waiting.
+A project is described as a list of blocks, in the order her own document
+puts them:
 
-The order is: the pen goes down about 200ms in, on a page that has fetched
-nothing but its own stylesheet. When the last letter is finished, `intro.js`
-fires `intro:written` and only then does the field ask for its images. The
-holding, the erasing and the fade cover that wait, so nothing is competing
-with the writing and nothing is competing with the reader either. Tapping to
-skip fires the same event, so the field is never left waiting for a cue three
-seconds away.
+    ("one",  stem, caption, note)          one picture, full width
+    ("duo",  [stem, stem], caption, note)  two side by side, one caption
+    ("row",  [(stem, caption), ...])       two side by side, a caption each
+    ("para", text)                         a paragraph of hers between plates
 
-An earlier attempt had this backwards — the signature waited for the images
-instead. On a phone that meant several seconds of blank brown, and then the
-writing ran anyway while the rest of the download was still arriving. Both
-symptoms, one mistake.
+`cv.html` and `index.html` are hand-written and are not touched by the
+generator.
 
-Three other things were competing with it, and all three are gone:
+## The mark
 
-- The field ran its animation loop behind the intro, transforming eighteen
-  elements every frame at exactly the moment the signature needed the main
-  thread. It now parks itself while `html.intro-up` is set, and the stage is
-  `visibility: hidden` so nothing is composited either.
-- Twelve plates carried `mix-blend-mode: multiply`. The page colour is baked
-  into those files instead — see below.
-- The fade out animated a `filter: blur()`, which is repainted on the main
-  thread every frame. Opacity and transform do the same job on the
-  compositor.
+There is no wordmark in the header any more. Her signature belongs to the
+intro alone, so that what she actually wrote stays distinct from what is set
+in type; the browser tab carries a brown square with `am` in the site's own
+face instead. `assets/make-mark.py` writes the svg and the three pngs, with
+the letters converted to outlines — a favicon is rendered outside the page
+and cannot count on a web font.
 
-Payload matters too, and a phone was being sent the desktop pictures. Each
-plate now has a `-sm.jpg` beside it at 720 pixels, offered through `srcset`;
-`assets/make-small.py` writes them. A phone takes 1.16 MB where it used to
-take 2.48, and a retina desktop still gets the large files. Run that script
-after adding a plate, or its small copy will be missing.
-
-### How it is drawn, and one thing not to try again
+## The signature, and one thing not to try again
 
 The mark is a filled vector path — the true outline of her signature —
 revealed through an svg mask by a stroke that traces the real centreline.
@@ -83,128 +68,85 @@ next dash begins — a dash of zero length, which a round linecap still draws
 as a dot. It once left two white specks hanging in mid-air ahead of the pen.
 If you touch `stroke-dasharray`, keep the gap long.
 
+## Why the intro stays smooth over a real connection
+
+Locally everything is already on the disk, so nothing competes with the
+signature. Over a real connection the same page has work arriving while the
+pen is moving, and the writing is a main-thread animation — every frame
+redraws a mask. Safari feels that far more than Chrome does.
+
+So nothing at all is fetched while it writes. The plates keep their sources
+in `data-src` until `intro:written` fires, and the web fonts are injected on
+the same event. Measured from a cold load: zero image requests and zero font
+requests before the pen goes down. The hold, the erasing and the fade cover
+the wait. Tapping to skip fires the same event, so the field is never left
+waiting for a cue three seconds away.
+
+Three other things used to compete with it, and all three are gone: the field
+ran its loop behind the intro (it now parks itself while `html.intro-up` is
+set), twelve plates carried `mix-blend-mode: multiply` (the page colour is
+baked into the files instead), and the fade animated a `filter: blur()`
+(opacity and transform do the same job on the compositor).
+
+## Pictures
+
+`assets/build-images.py` turns the originals into what the site serves. It
+takes a `plan.json` of `{kind: {stem: source}}` and writes a full and a small
+copy of each, where kind is `cover`, `project` or `welcome`.
+
+Two rules it follows:
+
+- Anything carrying a real alpha channel is written as **WebP**. A cut-out
+  saved as PNG keeps every pixel of the background it no longer needs and
+  comes out several times larger for nothing.
+- A **white sheet is mapped onto the page colour**, and only a white one.
+  The sheets these were shot and scanned on run from about 244 to 255 and are
+  not neutral, so a flat multiply leaves each a few levels off the page —
+  exactly the faint box it was meant to remove. Each file is measured instead:
+  its own sheet is sent to `--paper` and the tone on either side is stretched
+  to follow. The sheet is read as the commonest pale tone in the whole
+  picture, not from the border, because several drawings carry contour lines
+  in the border and a border reading washes them out. A render with a beige
+  sky reads as "pale" too, so the mapping only runs when every channel of the
+  sheet is 240 or above.
+
+`assets/make-small.py` writes the `-sm` copies on their own, for when a
+picture is added by hand. Run it from the site root.
+
+`assets/parse_docx.py` is how the captions got here: Google Docs refuses to
+export a large document, but a DOCX export carries every embedded picture
+downsampled to 2048px **in document order**, which is what matches each
+caption to the picture it belongs to.
+
 ## Colour
 
 All of it sits at the top of `assets/css/site.css` as variables.
 
     --paper       #EFEEEC   the page
     --ink         #171614   type
-    --brown       #887C6E   the mark, the intro ground, the writing
-    --mark        #887C6E   anna's mark, taken off the portfolio cover
+    --brown       #887C6E   the intro ground, the tab square, the numbers
 
-One brown does three jobs: the mark top left, the ground the signature is
-written on, and the writing that the tabs turn into. The signature itself
-is white on that brown — that is `--intro-ink`, at the top of
+The signature is white on that brown — that is `--intro-ink`, at the top of
 `assets/css/intro.css`.
 
 ## Type
 
-`--font-sans` leads with **Nirmala UI**, which is what the
-portfolio pdf is set in — I read it out of the file. Windows machines have
-it; everywhere else **Source Sans 3** at weight 300 stands in, which is the
-closest match in metrics and colour. That is the voice of the site.
+`--font-sans` leads with **Nirmala UI**, which is what the portfolio pdf is
+set in. Windows machines have it; everywhere else **Source Sans 3** at weight
+300 stands in, the closest match in metrics and colour.
+
+Nirmala ships no semibold, so `--font-bold` routes the bold state to Source
+Sans 3, which carries a real 600. A synthesised semibold looks smeared.
 
 ## The tabs
 
-Hovering a tab swaps the set type for an informal hand in the brown of the
-mark, and the tab of the page you are on stays in that hand.
+A tab thickens under the cursor and does nothing else — no second hand, no
+change of colour. The bold weight is reserved in a hidden copy of the word
+behind it, so the row is already as wide as its heaviest state and nothing
+reflows when the weight changes.
 
-The word is not simply swapped in: it is **written out from the left**, the
-same idea as the signature in the intro, at the top of the page instead. A
-clip travelling left to right does it, which is why it works with a typeface
-and does not need every letter drawn as a path.
-
-The typeface is **Indie Flower** — upright, monoline and round, the register
-of anna's letterforms. The set type is uppercase and widely tracked; the
-writing is lowercase, the way she signs.
-
-Two traps worth knowing. The uppercase lives on `.set` and not on the rule
-both spans share — on the shared rule it wins on specificity and the writing
-comes out in capitals. And the clip is given slack above and below
-(`inset(-40% … -40% …)`): it must only travel sideways, or it shaves the
-tail of the j and the top of the b and the t.
-
-Coming back off a tab, the set type waits 470ms before fading in — the time
-the writing needs to rub itself out. Without the wait the two sit on top of
-each other for a moment. Going in there is no wait, so the set type is gone
-before the first letter is written.
-
-Open **`fonts.html`** to see the candidates side by side, large and at the
-size they actually appear in the header. To change it, edit `--font-hand` in
-`assets/css/site.css` and match the name in the Google Fonts link at the top
-of each page. That page is a tool, not part of the site — nothing links to
-it, and you can delete it once you have decided.
-
-Both hands sit in the same grid cell, so nothing shifts when they swap.
-
-## If it stutters on a host but not on your laptop
-
-Locally everything is already on the disk, so nothing competes with the
-signature and it always looks smooth. Over a real connection the same page
-has work arriving while the pen is moving, and the writing is a main-thread
-animation — every frame redraws a mask. Safari feels that far more than
-Chrome does.
-
-So nothing at all is fetched while it writes. The plates keep their sources
-in `data-src` until `intro:written` fires, and the web fonts are injected on
-the same event. Measured from a cold load: zero image requests and zero font
-requests before the pen goes down, all eighteen plates and the fonts
-immediately after. The hold, the erasing and the fade cover the wait.
-
-A narrow screen builds twelve plates rather than eighteen. Each one is a
-composited layer the phone holds in graphics memory while the field drifts;
-eighteen is nothing on a laptop and a real weight on a phone. Twelve is still
-more than fit on screen at once, so the field looks no emptier.
-
-`.nojekyll` sits in the root because GitHub Pages otherwise runs the repo
-through Jekyll.
-
-
-## The plates
-
-Eighteen of them, listed in `assets/js/plates.js` — one line each, with
-title, project and year. Sixteen more are sitting in `assets/img` and listed
-under `PLATES_SPARE` at the bottom of the same file; move a line up into
-`PLATES` to bring one back.
-
-`kind` matters. `photo` covers photographs and renders. `draw` covers line
-and pencil work.
-
-`ground: "white"` marks the pieces that were shot or scanned against a white
-sheet — the model photographs, mostly. Those, and every drawing, need that
-sheet to fall away so the work sits on the paper rather than in a white box.
-
-That used to be `mix-blend-mode: multiply`, done by the browser on every
-frame. It is baked into the files instead, so the compositor has nothing to
-do. `assets/bake-paper.py` does it — run it from the site root after adding a
-plate marked `ground: "white"`, or after changing `--paper`.
-
-A flat multiply is not enough, and this is worth knowing before you touch it.
-The sheets these were shot and scanned on are not pure white: they run from
-about 244 to 255, and they are not neutral either. Multiplying all of them by
-the same figure leaves each one a few levels off the page, which is exactly
-the faint box it was meant to remove. So each file is measured and mapped —
-its own sheet is sent to exactly `--paper`, and the tone on either side is
-stretched to follow, so nothing clips.
-
-The sheet is read as the commonest pale tone in the whole picture, not from
-the border. On several of the drawings the border carries contour lines
-rather than paper, and a border reading brightens them until the drawing
-washes out. The script is idempotent, with one level of slack for jpeg
-rounding.
-
-A render or a dark photograph has a ground of its own and must not carry the
-flag, or the page would eat into the picture itself. If you add a plate, look
-at it on the paper colour before deciding.
-
-`w` and `h` are the real pixel dimensions of the file, and they are not
-decoration: a plate is never shown wider than `w / TUNE.grain`, so a piece
-that came out of the pdf small simply sits smaller rather than being blown
-up soft. The same holds in full view. If you add a plate, put its true size
-in, or it will be sized as though it had pixels it does not have.
-
-The bamboo u photographs came out of the pdf too coarse to hold their own
-next to the rest, and are gone from the folder.
+Four tabs, and *explorations* is twelve letters, so below 430px the row gives
+up tracking before it gives up a tab.
 
 ## How the field moves
 
@@ -221,16 +163,24 @@ The numbers to turn are in `TUNE`, at the top:
     friction  tail after a drag
     tile      tile size against the window — this is the air
     tall      cap on a plate's height, as a multiple of its width
+    grain     source pixels per css pixel, at least
 
 Want it busier? Lower `tile`. Want more empty space? Raise it.
+
+`w` and `h` in `plates.js` are the real pixel dimensions of the file, and
+they are not decoration: a plate is never shown wider than `w / TUNE.grain`,
+so a small original sits smaller rather than being blown up soft.
+
+A plate may name a `project` and a `year`; it does not have to. The welcome
+plates carry a title only, and the caption and the full view both work either
+way.
 
 ## The full view
 
 Laid out as a flex column that is told to fit, rather than a picture given a
 height worked out by hand. The image is allowed to shrink — `min-height: 0`
 is what permits that inside a flex column — and the caption keeps its own
-row, so it cannot be pushed off the bottom of a phone. The padding leaves
-room for the close button and for `env(safe-area-inset-*)`.
+row, so it cannot be pushed off the bottom of a phone.
 
 The natural width of a plate reaches the image as a custom property, not as
 an inline `max-width`. An inline `max-width` beats the stylesheet, and a
@@ -239,12 +189,12 @@ it was doing.
 
 ## What responds to what
 
-Pointer toward an edge and the field drifts the other way. Drag, with a
-tail. Wheel. Arrow keys. Click or tap a plate to open it full size; Escape,
-the cross, or a click outside closes it.
+Pointer toward an edge and the field drifts the other way. Drag, with a tail.
+Wheel. Arrow keys. Click or tap a plate to open it full size; Escape, the
+cross, or a click outside closes it.
 
-Tabbing moves between plates, and the focused one is carried to the middle
-of the field on its own.
+Tabbing moves between plates, and the focused one is carried to the middle of
+the field on its own.
 
 Anyone who has asked their system to reduce motion doesn't get the automatic
 drift: the field only moves when they move it.
