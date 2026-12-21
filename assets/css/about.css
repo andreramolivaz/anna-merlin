@@ -43,11 +43,17 @@ html.about, html.about body { height: auto; overflow: visible; }
   fill: var(--ink);
 }
 
+/* Justified, as on the project pages, so the opening sits as one clean
+   block. Hyphenation comes with it: without it, justifying a column this
+   narrow opens rivers of white between the words. */
 .about-lede {
   margin: 0;
-  max-width: 42ch;
+  max-width: 44ch;
   font-size: clamp(15px, 1.9vw, 17px);
   line-height: 1.8;
+  text-align: justify;
+  hyphens: auto;
+  -webkit-hyphens: auto;
 }
 
 .about-lede + .about-lede { margin-top: 1.15em; color: var(--ink-soft); }
