@@ -39,6 +39,7 @@
 
   const plates  = [];
   const columns = [];
+  let bars = document.querySelector('meta[name="theme-color"]');
   let tileW = 0, tileH = 0;
   let speed = 0;
 
@@ -220,6 +221,14 @@
        elements per frame is real work, and on the main thread it is the
        same work the animation needs. */
     if (document.documentElement.classList.contains("intro-up")) return;
+
+    /* the browser's own bars, where they follow the page: brown with the
+       signature, paper from here on */
+    if (bars) {
+      bars.content = getComputedStyle(document.documentElement)
+        .getPropertyValue("--paper").trim();
+      bars = null;
+    }
 
     const still = s.held || now < s.rest ||
                   lens.classList.contains("is-open");

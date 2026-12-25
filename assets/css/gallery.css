@@ -6,9 +6,15 @@
    compositing, no layout, nothing competing for the main thread. */
 html.intro-up .stage { visibility: hidden; }
 
+/* Not `fixed`, though it fills the window and the page does not scroll. Safari
+   paints the strip behind its own bar with the colour of whatever is fixed at
+   that edge; when the signature leaves and finds another fixed layer as large
+   as the window, it keeps the colour it had. On an iPhone the brown of the
+   signature stayed at the foot of the page for good. */
 .stage {
-  position: fixed;
+  position: absolute;
   inset: 0;
+  height: 100dvh;
   overflow: hidden;
   overflow: clip;          /* nor scrolled by a browser chasing the focus */
   background: var(--paper);
@@ -19,6 +25,24 @@ html.intro-up .stage { visibility: hidden; }
 }
 
 .stage.is-ready { opacity: 1; }
+
+/* On a phone the window ends above the browser's bar, and a picture was cut
+   straight across there: it goes into the paper instead, as it does under the
+   tabs. */
+@media (max-width: 760px) {
+  .stage::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: auto 0 0;
+    height: 64px;
+    background: linear-gradient(to top,
+                var(--paper) 0%,
+                rgba(239, 238, 236, .86) 34%,
+                rgba(239, 238, 236, 0) 100%);
+    pointer-events: none;
+  }
+}
 .stage.is-dragging, .stage.is-dragging .plate { cursor: grabbing; }
 
 .plate {
