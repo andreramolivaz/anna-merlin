@@ -190,6 +190,11 @@ The rest is order:
   each point of the screen. It starts when it comes into the window and stops
   when it leaves, so a drawing that builds itself is seen from its first line
   (`assets/js/film.js`).
+  Its white is the colour of the page, and the file has to say that its greys
+  are sRGB. Encoded the usual way they are marked `bt709`, and a Mac draws those
+  a little lighter than the same grey in a picture: the film then sits in a
+  faint pale box. With ffmpeg: `-color_primaries bt709 -color_trc iec61966-2-1
+  -colorspace bt709`.
 - On the home page the pictures the window opens on come first, and the field
   shows as soon as they are here; the others land while it is already moving.
 
