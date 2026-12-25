@@ -16,7 +16,7 @@ Pages otherwise runs the repo through Jekyll.
 | `works.html` | the index of projects — three squares to a row |
 | `work-<slug>.html` | one project each, seven of them |
 | `explorations.html` | bamboo u, bench, plaster & moss — named, awaiting pictures |
-| `cv.html` | education, experience, workshops, softwares |
+| `cv.html` | the cv on one sheet: on a laptop all of it stands in the window |
 
 The seven project pages and the index are **generated**, not hand-written,
 because seven pages that have to agree with one another drift apart within a

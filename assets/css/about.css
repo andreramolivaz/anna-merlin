@@ -1,103 +1,80 @@
 /* =========================================================
-   about — the same paper as the home page, with room around things
+   cv — one sheet
 
-   Two devices carry it. The section labels run vertically down the left
-   margin, which is how anna labels her own portfolio boards: the project,
-   the studio and the term set small and rotated in the gutter. And the
-   names change hand when the cursor rests on them, the way the tabs do —
-   the one gesture this site already has, used again rather than a new one.
+   Three columns under the tabs: who she is, what she has studied, where she
+   has worked. On a laptop the whole of it stands in the window, so it is read
+   in one look and nothing has to be scrolled for. A thin rule opens each part
+   and nothing else divides them; the names thicken when the cursor rests on
+   them, the way the tabs do.
    ========================================================= */
 
 html.about, html.about body { height: auto; overflow: visible; }
 
+/* the same width and the same edges as the works */
 .about-page {
-  max-width: 940px;
+  max-width: 1360px;
   margin: 0 auto;
-  padding: calc(var(--header-h) + clamp(40px, 10vw, 130px)) var(--gutter)
-           clamp(80px, 16vw, 180px);
-}
-
-/* --- the opening ---------------------------------------------------- */
-
-.opening {
+  padding: calc(var(--header-h) + 14px) clamp(16px, 2.6vw, 36px) 28px;
   display: grid;
-  grid-template-columns: clamp(150px, 17vw, 186px) 1fr;
-  gap: clamp(34px, 6vw, 78px);
-  align-items: end;
-  margin-bottom: clamp(62px, 12vw, 120px);
+  grid-template-columns: minmax(230px, 3.3fr) 4.2fr 4.5fr;
+  column-gap: clamp(26px, 4.2vw, 58px);
+  align-items: start;
 }
 
-.portrait { display: block; width: 100%; height: auto; }
+/* --- who ------------------------------------------------------------ */
+
+.portrait {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1.06;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
 
 /* The title is her signature, not her name set in type. Switch `fill` to
    var(--brown) if it should tie to the mark instead of reading as ink. */
-.about-name {
-  margin: 0 0 clamp(20px, 3vw, 28px);
-  line-height: 1;
-}
+.about-name { margin: 22px 0 14px; line-height: 1; }
 
 .about-name .signature-mark {
   display: block;
-  width: clamp(210px, 30vw, 320px);
+  width: 190px;
   height: auto;
   fill: var(--ink);
 }
 
-/* Justified, as on the project pages, so the opening sits as one clean
-   block, and as wide as the lists below it: it ends on the same edge as the
-   years. Hyphenation comes with it: without it, justifying a column this
-   narrow opens rivers of white between the words. */
-.about-lede {
+/* Justified, as on the project pages. Hyphenation comes with it: without it,
+   justifying a column this narrow opens rivers of white between the words. */
+.bio p {
   margin: 0;
-  font-size: clamp(15px, 1.9vw, 17px);
-  line-height: 1.8;
+  font-size: 13.8px;
+  line-height: 1.62;
   text-align: justify;
   hyphens: auto;
   -webkit-hyphens: auto;
 }
 
-.about-lede + .about-lede { margin-top: 1.15em; color: var(--ink-soft); }
+.bio p + p { margin-top: .9em; color: var(--ink-soft); }
 
+/* --- the parts ------------------------------------------------------ */
 
-/* --- a section, with its label turned into the margin ---------------- */
-
-/* One rule per section and nothing else. No line between entries: spacing
-   alone separates them, and the page stays quiet. The section is numbered
-   in the margin, which is how the contents page of her portfolio is set. */
-.about-section {
-  display: grid;
-  grid-template-columns: 62px 1fr;
-  gap: 0 clamp(12px, 2.4vw, 26px);
-  margin-bottom: clamp(32px, 5.4vw, 52px);
-  padding-top: clamp(12px, 2vw, 17px);
-  border-top: 1px solid rgba(23, 22, 20, .26);
+.part {
+  padding-top: 11px;
+  border-top: 1px solid rgba(23, 22, 20, .3);
 }
 
-.about-section h2 {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 12px;
-  margin: 0;
-  align-self: start;
+.part + .part { margin-top: 30px; }
+
+.part h2 {
+  margin: 0 0 12px;
+  font-size: 11.5px;
   font-weight: 400;
+  letter-spacing: .2em;
+  text-transform: uppercase;
   color: var(--brown);
 }
 
-.about-section .num {
-  font-size: 12px;
-  letter-spacing: .08em;
-  font-variant-numeric: tabular-nums;
-  opacity: .75;
-}
-
-.about-section .label {
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);          /* reads upward, as on her boards */
-  font-size: 13.5px;
-  letter-spacing: .24em;
-  text-transform: uppercase;
-}
+.part ul { margin: 0; padding: 0; list-style: none; }
 
 /* --- an entry ------------------------------------------------------- */
 
@@ -106,21 +83,21 @@ html.about, html.about body { height: auto; overflow: visible; }
 .entry {
   display: grid;
   grid-template-columns: 1fr auto;
-  gap: 0 24px;
+  gap: 0 14px;
   align-items: baseline;
-  padding: clamp(5px, 0.9vw, 8px) 0;
 }
 
-.entry:first-child { padding-top: 0; }
-.entry:last-child { padding-bottom: 0; }
+.entry + .entry { margin-top: 12px; }
 
 /* The name thickens under the cursor and does nothing else. The bold is
    reserved in a hidden copy behind it, so the row is already as wide as
    its heaviest state and nothing reflows when the weight changes. */
 .what {
   display: inline-grid;
+  justify-self: start;
   margin: 0;
-  line-height: 1.2;
+  font-size: 18px;
+  line-height: 1.25;
 }
 
 .what > span,
@@ -129,36 +106,31 @@ html.about, html.about body { height: auto; overflow: visible; }
 .what::after {
   content: attr(data-label);
   font-family: var(--font-bold);
-  font-size: clamp(17px, 2.5vw, 21px);
   font-weight: 600;
   visibility: hidden;
 }
 
-.typed {
-  font-size: clamp(17px, 2.5vw, 21px);
-  font-weight: 300;
-  transition: font-weight 160ms ease;
-}
+.typed { font-weight: 300; transition: font-weight 160ms ease; }
 
-.entry:hover .typed,
-.entry:focus-within .typed {
+.entry:hover .typed {
   font-family: var(--font-bold);
   font-weight: 600;
 }
 
 /* What she did there, set small and tracked out — the same voice the tabs
-   and the section labels speak in, so the second line reads as a caption
-   rather than as a second sentence. */
-.role {
-  grid-column: 1;
-  grid-row: 2;
+   speak in, so the second line reads as a caption rather than as a second
+   sentence. */
+.role,
+.city {
   margin: 3px 0 0;
-  font-size: 10.8px;
-  line-height: 1.4;
-  letter-spacing: .1em;
+  font-size: 10.6px;
+  line-height: 1.45;
+  letter-spacing: .09em;
   text-transform: uppercase;
   color: var(--ink-soft);
 }
+
+.role { grid-column: 1; grid-row: 2; }
 
 .when {
   grid-column: 2;
@@ -172,121 +144,70 @@ html.about, html.about body { height: auto; overflow: visible; }
 }
 
 /* the city, directly under the year */
-.city {
-  grid-column: 2;
-  grid-row: 2;
-  margin: 3px 0 0;
-  text-align: right;
-  white-space: nowrap;
-  font-size: 10.8px;
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
-}
+.city { grid-column: 2; grid-row: 2; text-align: right; white-space: nowrap; }
 
-/* --- the three ways to reach her ------------------------------------ */
+/* --- the ways to reach her ------------------------------------------ */
 
-.reach {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 14px clamp(20px, 4vw, 30px);
-  margin: 0 0 0 calc(62px + clamp(12px, 2.4vw, 26px));
-  padding: 0;
-  list-style: none;
-}
+.reach { display: flex; flex-wrap: wrap; gap: 6px 22px; }
+.reach li:first-child { flex-basis: 100%; }
 
-/* the address reads beside its own icon rather than off at the far edge */
 .reach a {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  opacity: .82;
-  font-size: 14px;
-  color: var(--ink);
-  transition: opacity 220ms ease, transform 300ms cubic-bezier(.22, 1, .36, 1);
+  font-size: 15px;
+  line-height: 1.5;
+  border-bottom: 1px solid rgba(23, 22, 20, .22);
+  transition: border-color 200ms ease;
 }
 
-.reach img { display: block; width: 25px; height: auto; }
+.reach a:hover { border-color: var(--ink); }
+.reach a:focus-visible { outline: 1px solid var(--brown); outline-offset: 5px; }
 
-.reach a:hover,
-.reach a:focus-visible { opacity: 1; transform: translateY(-2px); }
+/* --- software ------------------------------------------------------- */
 
-.reach a:focus-visible { outline: 1px solid var(--brown); outline-offset: 7px; }
+.softwares {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 5px 12px;
+}
+
+.softwares li { font-size: 14.5px; font-weight: 300; line-height: 1.5; white-space: nowrap; }
 
 /* the page fades in over the one before it, as the works do */
 @view-transition { navigation: auto; }
 @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
 
-@media (max-width: 760px) {
-  .opening {
-    grid-template-columns: 1fr;
-    gap: 26px;
-    align-items: start;
+/* --- a phone -------------------------------------------------------- */
+
+/* One column, and the parts in the order a cv is read: the two columns of the
+   laptop open up and each part takes its own place. */
+@media (max-width: 900px) {
+  .about-page {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 28px;
+    padding-top: calc(var(--header-h) + 26px);
+    padding-bottom: 60px;
   }
 
-  .portrait { width: clamp(132px, 34vw, 158px); }
-
-  .about-lede { max-width: 44ch; }
-
-  .about-section { grid-template-columns: 1fr; gap: 10px; }
-
-  .about-section h2 {
-    flex-direction: row;
-    align-items: baseline;
-    gap: 10px;
-    padding: 0 0 2px;
+  .who {
+    display: grid;
+    grid-template-columns: minmax(120px, min(38%, 230px)) 1fr;
+    column-gap: 18px;
+    align-items: end;
   }
 
-  .about-section .label {
-    writing-mode: horizontal-tb;
-    transform: none;
-  }
+  .about-name { margin: 0; }
+  .about-name .signature-mark { width: min(100%, 300px); }
+  .bio { grid-column: 1 / -1; margin-top: 18px; }
+  .bio p { font-size: 14.6px; }
 
-  /* On a narrow screen the year and the city drop under the role and share
-     one line. The entry stops being a grid to allow it: inside a grid every
-     child is blockified, so `display: inline` there does nothing. */
-  .entry { display: block; }
+  .column { display: contents; }
+  .part + .part { margin-top: 0; }
+  .education  { order: 1; }
+  .experience { order: 2; }
+  .workshops  { order: 3; }
+  .software   { order: 4; }
+  .contact    { order: 5; }
 
-  .role { margin-top: 4px; }
-
-  .when {
-    display: inline-block;
-    margin-top: 3px;
-    text-align: left;
-  }
-
-  .city {
-    display: inline;
-    margin: 0;
-    text-align: left;
-  }
-
-  .city::before { content: " · "; color: var(--brown); }
-
-  .reach { margin-left: 0; gap: 12px 22px; }
+  .what { font-size: 17px; }
 }
-
-
-/* --- softwares ------------------------------------------------------ */
-
-/* Names, not entries: there is no role, year or city to hang on them, so
-   they run on as a line rather than pretending to be a table. */
-.softwares {
-  grid-column: 2;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px clamp(20px, 3.2vw, 38px);
-}
-
-.softwares li {
-  font-size: clamp(15px, 2.1vw, 18px);
-  font-weight: 300;
-  line-height: 1.5;
-}
-
-/* Space keeps them apart, as everywhere else on this page. Rules between
-   them wrapped badly and were louder than the names. */
