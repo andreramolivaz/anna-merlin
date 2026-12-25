@@ -114,15 +114,19 @@ html.works, html.works body { height: auto; overflow: visible; }
 .project-facts dd { margin: 0; color: var(--ink-soft); }
 
 /* Justified, so the paragraph sits as one clean block against the plates
-   below it. Hyphenation comes with it: without it, justifying a column
-   this narrow opens rivers of white between the words. */
+   above and below it, and as wide as they are: a single narrow column under a
+   picture that runs the whole page left half of it empty. Two columns fill
+   the width and keep the lines short enough to read; where there is no room
+   for two there is one, as on a phone. Hyphenation comes with justifying:
+   without it, columns this narrow open rivers of white between the words. */
 .project-note,
 .project-plates .said p {
-  max-width: 62ch;
+  columns: 2 21rem;
+  column-gap: clamp(30px, 4.4vw, 60px);
   text-align: justify;
   hyphens: auto;
   -webkit-hyphens: auto;
-  font-size: clamp(14.5px, 1.8vw, 16px);
+  font-size: clamp(14.5px, 1.8vw, 17.5px);
   line-height: 1.8;
   color: var(--ink-soft);
 }
@@ -187,7 +191,7 @@ html.works, html.works body { height: auto; overflow: visible; }
 
 .project-plates .duo figcaption { grid-column: 1 / -1; }
 
-.project-plates .said { max-width: 62ch; margin-top: clamp(-14px, -1vw, -6px); }
+.project-plates .said { margin-top: clamp(-14px, -1vw, -6px); }
 .project-plates .said p { margin: 0; }
 
 .project-plates figcaption {
