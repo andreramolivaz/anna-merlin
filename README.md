@@ -15,28 +15,30 @@ Pages otherwise runs the repo through Jekyll.
 | `index.html` | the welcome page: the signature, then the field of plates |
 | `works.html` | the index of projects — three squares to a row |
 | `work-<slug>.html` | one project each, seven of them |
-| `explorations.html` | bamboo u, bench, plaster & moss — named, awaiting pictures |
+| `explorations.html` | the index of explorations, on the same grid |
+| `exploration-<slug>.html` | one each: bamboo u, bench, plaster & moss |
 | `cv.html` | the cv on one sheet: on a laptop all of it stands in the window |
 
-The seven project pages and the index are **generated**, not hand-written,
-because seven pages that have to agree with one another drift apart within a
-week. Everything they say lives in `assets/content.py`; `assets/build-site.py`
-writes the html from it and regenerates `assets/js/plates.js` at the same
-time. Edit the content file, then run
+The project pages, the explorations and their two indexes are **generated**,
+not hand-written, because ten pages that have to agree with one another drift
+apart within a week. Everything they say lives in `assets/content.py`, as
+`PROJECTS` and `EXPLORATIONS`; `assets/build-site.py` writes the html from it
+and regenerates `assets/js/plates.js` at the same time. Edit the content file,
+then run
 
     cd <site root> && PYTHONPATH=assets python3 assets/build-site.py .
 
-A project is described as a list of blocks, in the order her own document
-puts them:
+A project and an exploration are described in the same way, as a list of
+blocks, in the order her own document puts them:
 
     ("one",  stem, caption, note)          one picture, full width
     ("duo",  [stem, stem], caption, note)  two side by side, one caption
-    ("row",  [(stem, caption), ...])       two side by side, a caption each
-    ("film", stem, caption, note)          a short silent loop, full width
+    ("row",  [(stem, caption), ...])       two or three side by side, a caption each
+    ("film", stem, caption, note)          a short silent film, full width
     ("para", text)                         a paragraph of hers between plates
 
-The first block of a project stands above its text, whatever it is, so that a
-page opens on a picture.
+The first block stands above the text, whatever it is, so that a page opens on
+a picture.
 
 `cv.html` and `index.html` are hand-written and are not touched by the
 generator.
@@ -47,7 +49,7 @@ WhatsApp, LinkedIn and mail read a few `og:` lines in the head of a page and
 show the picture they name. The generator writes them (`card()` in
 `build-site.py`); `index.html` and `cv.html` carry theirs by hand. The pictures
 are in `assets/img/og/`, cut by `assets/make-cards.py`: one for the site, one
-for each project. They need whole addresses, so when the site gets its own
+for each page. They need whole addresses, so when the site gets its own
 domain change `SITE` in `build-site.py` and the same lines in those two pages.
 
 ## The mark
@@ -143,16 +145,20 @@ What it takes care of:
 - Some of her sheets are CMYK. They are brought to sRGB through their own
   profile, or the greens come out grey.
 - What is cut out keeps its transparency, and the empty margin around it is
-  left off, so that it is as large as it looks.
+  left off, so that it is as large as it looks. With `"flat"` it is laid on the
+  colour of the page instead, which weighs less: for one that nothing lies under.
+- A photograph from a phone is stood upright: the phone only writes down which
+  way it was held.
+- A sketch photographed or scanned has a sheet that is not one colour.
+  `"sheet": "scan"` evens it out before it is laid on the page.
 - A drawing made smaller is sharpened very slightly, because the browser fits
   it to the screen once more and that costs a line some of its black.
 
 In `originals.json`, `google-docs/` marks the few whose own file could not be
 had: some are over the ten megabytes the connection to Drive allows. They are
 as good as the copy in her document and no better. Put the real file in and run
-it again: `distributary-06`, `tilt-03`, `tilt-04`, `harvest-hub-06`, `nha-06`,
-`nha-08`, `nha-09`. `tilt-02` is her sharp drawing of September with the
-colours she gave it since.
+it again: `tilt-03`, `tilt-04`, `harvest-hub-06`, `nha-06`, `nha-08`, `nha-09`.
+`tilt-02` is her sharp drawing of September with the colours she gave it since.
 
 `assets/parse_docx.py` is how the captions got here: a DOCX export carries
 every embedded picture **in document order**, which is what matches each
@@ -181,7 +187,9 @@ The rest is order:
   Its place is never blank, even on a bad line.
 - A film is fetched only when it is nearly in view, and after its own still.
   It is 2560 pixels wide for a laptop and 1088 for a phone (`-sm`), one for
-  each point of the screen.
+  each point of the screen. It starts when it comes into the window and stops
+  when it leaves, so a drawing that builds itself is seen from its first line
+  (`assets/js/film.js`).
 - On the home page the pictures the window opens on come first, and the field
   shows as soon as they are here; the others land while it is already moving.
 
@@ -225,7 +233,7 @@ move up, on a strip of the page colour (`assets/js/tabs.js`). They used to lie
 over whatever passed under them, and over a dark render nobody could read
 either.
 
-## From the index to a project
+## From an index to a page
 
 The square that is tapped grows into the first picture of the project, and
 goes back into its place on the return. It is the browser's own page
@@ -236,10 +244,13 @@ does not know the idea just opens the page, and so does one that has been
 asked for less motion. The home page takes no part: its first frame belongs to
 the signature.
 
-Every project therefore opens on the picture of its cover. Where that one is a
-square or a portrait (`nhà`, `harvest hub`) it would be taller than a laptop's
-window on its own, so it stands beside another, first of the two; on a phone it
-is still one picture, then the words, then the other.
+The explorations do the same from theirs.
+
+Every page therefore opens on the picture of its cover. Where that one is a
+square or a portrait (`nhà`, `harvest hub`, the photographs of the
+explorations) it would be taller than a laptop's window on its own, so it
+stands beside others, first of the row; on a phone it is still one picture,
+then the words, then the others.
 
 Pictures side by side are always as tall as each other: each takes the width
 its shape asks for (`level()` in `assets/build-site.py`).

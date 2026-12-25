@@ -15,7 +15,7 @@ Her wording stands as written.
 # a block is (kind, payload)
 #   ("one",  stem, caption, note)         one picture, full width
 #   ("duo",  [stem, stem], caption, note) two side by side, one caption
-#   ("row",  [(stem, caption), ...])      two side by side, a caption each
+#   ("row",  [(stem, caption), ...])      two or three side by side, a caption each
 #
 # The first block of every project opens on the picture of its cover: it is the
 # one that grows out of the index when the cover is tapped. Where that picture is
@@ -117,6 +117,9 @@ PROJECTS = [
        "and the people moving through them.",
   blocks=[
     ("one", "tilt-01", "physical model made from basswood, cardboard, 3d print", None),
+    # Anna's own animation: the three squares, how they turn and rise, the
+    # two frames that hold them. The text above it says the same in words.
+    ("film", "tilt-massing", "massing diagram", None),
     ("one", "tilt-02", "site plan", None),
     ("one", "tilt-03", "2nd and 3rd floor plan", None),
     ("one", "tilt-04", "ground and basement plan", None),
@@ -161,6 +164,9 @@ PROJECTS = [
      "elevations and gentle contours, resulting in a whimsical, exploratory experience. "
      "The program grows from this base structure in the form of lightweight pavilions, "
      "which can be added or adapted as needed."),
+    # Anna's own: the openings and the depressions of the paragraph above,
+    # as they are made
+    ("film", "topo-on-topo-massing", "massing diagram", None),
     ("row", [("topo-on-topo-03", "program density diagram"),
              ("topo-on-topo-04", "topography diagram")]),
     ("one", "topo-on-topo-06", "section a–a", None),
@@ -191,6 +197,8 @@ PROJECTS = [
   blocks=[
     ("row", [("nha-05", "photoshop render collage"),
              ("nha-04", "modular platform assembly")]),
+    # Anna's own: from the five modules to a platform, from that to the village
+    ("film", "nha-massing", "massing diagram", None),
     ("one", "nha-01", "spatial agency",
      "Studying the existing floating market behaviour."),
     ("one", "nha-02", "social community",
@@ -226,6 +234,7 @@ PROJECTS = [
     ("row", [("harvest-hub-03", "concept sketch"),
              ("harvest-hub-06", "exploded axo")]),
     ("one", "harvest-hub-05", "long perspective section", None),
+    ("one", "harvest-hub-08", "interior views", None),
   ]),
 
  dict(
@@ -247,27 +256,82 @@ PROJECTS = [
        "taken into consideration, from the sun’s orientation to the proximity to the "
        "Hudson River. Its open, roofless structure calls to question ideas of social "
        "justice, inclusivity, and the concept of public and private space.",
-  # her document for this project carries one picture and one caption so far;
-  # the rest are the plates already on the site, kept in a readable order
+  # her document of 22 December, in its order and with its captions; the
+  # sensory garden comes first because it is the picture of the cover
   blocks=[
-    ("one", "bloom-render-levels", "render, the sensory garden", None),
+    ("one", "bloom-render-garden", "sensory garden", None),
     ("one", "bloom-on-spring-01", "design development", None),
-    ("one", "bloom-render-garden", "render, the garden terraces", None),
-    ("row", [("bloom-model-roof", "the water-collecting roof"),
-             ("bloom-model-hands", "physical model")]),
-    ("one", "bloom-model-plan", "physical model from above", None),
-    ("row", [("bloom-plan-1", "floor plan, level 1"),
-             ("bloom-plan-2", "floor plan, level 2")]),
-    ("one", "bloom-plan-3", "floor plan, level 3", None),
-    ("one", "bloom-section-long", "long section", None),
-    ("one", "bloom-section-short", "short section", None),
-    ("row", [("bloom-exploded", "exploded site axonometric"),
-             ("bloom-sketch-mushrooms", "mushroom studies")]),
-    ("one", "bloom-sketch-2nd", "second floor sketch", None),
+    ("one", "bloom-model-hands", "physical model", None),
+    ("one", "bloom-plan-1", "ground floor plan", None),
+    ("one", "bloom-plan-2", "second floor plan", None),
+    ("one", "bloom-plan-3", "third floor plan", None),
+    ("one", "bloom-model-plan", "interior physical model", None),
+    ("one", "bloom-section-long", "long perspective section", None),
+    ("one", "bloom-section-short", "short perspective section", None),
+    ("one", "bloom-model-roof", "physical model made from 3d print, basswood, cardstock", None),
   ]),
 ]
 
-EXPLORATIONS = ["bamboo u", "bench", "plaster & moss"]
+# The explorations tab: the same index and the same pages as the works, with
+# what her documents say of each instead of a studio and a professor. The
+# first picture is always the one of the cover, as everywhere else.
+EXPLORATIONS = [
+ dict(
+  slug="bamboo-u", title="bamboo u",
+  kind_line="Bamboo Building Workshop",
+  facts=[("year", "summer 2025"), ("place", "Bali, Indonesia"),
+         ("type", "bamboo building workshop, Bamboo U")],
+  cover="cover-bamboo-u",
+  text="I came to Bamboo U after completing my thesis on bamboo architecture. I had "
+       "researched the material and designed it, and I wanted to learn how it is actually "
+       "built. The course combined classes taught by engineers with work on site. "
+       "Together, we built a back-of-house structure, taking it from individual poles to a "
+       "standing frame. Every pole has its own diameter, taper and curve, so a drawing can "
+       "only describe part of what gets built. The rest is worked out by hand, and by the "
+       "group. I also designed and made a bamboo coffee table. At that scale, structure, "
+       "joint and surface are all visible at once, and nothing can be left for a later "
+       "detail to resolve. The two pieces connect my training in interior design to my "
+       "work in architecture. My projects look for ways a building can collaborate with "
+       "nature, through climate, ecology and site. Bamboo brought that idea down to the "
+       "material itself, a plant whose growth shapes what can be made from it.",
+  blocks=[
+    ("row", [("bamboo-u-06", "bamboo coffee table"),
+             ("bamboo-u-01", "bamboo u, summer 2025")]),
+    ("row", [("bamboo-u-02", "coffee table legs made from laminated bamboo"),
+             ("bamboo-u-04", "coffee table surface made from woven bamboo skin")]),
+    ("row", [("bamboo-u-03", "process"),
+             ("bamboo-u-05", "back of house structure"),
+             ("bamboo-u-07", "detail")]),
+  ]),
+
+ dict(
+  slug="bench", title="bench",
+  kind_line="Personal Project",
+  facts=[("year", "winter 2026"), ("place", "Los Angeles"),
+         ("type", "personal project")],
+  cover="cover-bench",
+  text="Phenolic Plywood Bench. Designed and built using only handheld power tools. Flat "
+       "panels interlock through simple notches, and the exposed edges reveal the layers "
+       "of the plywood.",
+  blocks=[
+    ("row", [("bench-01", "bench"), ("bench-02", "detail"), ("bench-03", "back")]),
+  ]),
+
+ dict(
+  slug="plaster-moss", title="plaster &amp; moss",
+  kind_line="Material Exploration",
+  facts=[("year", "winter 2025"), ("place", "Los Angeles"),
+         ("type", "material exploration")],
+  cover="cover-plaster-moss",
+  text="Plaster and Moss Study. An exploration of how vegetation could integrate within "
+       "concrete, tested in plaster. Cavities and eroded edges interrupt each solid block, "
+       "giving moss a place to settle and blurring the line between the built and the "
+       "natural.",
+  blocks=[
+    ("one", "plaster-moss-01", None, None),
+    ("one", "plaster-moss-02", None, None),
+  ]),
+]
 
 # The field on the welcome page: the folder Anna named "welcome page pics".
 WELCOME = [

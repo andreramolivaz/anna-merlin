@@ -11,9 +11,11 @@
    is paused, and picked up again on the way back.
 
    The markup says preload="none" and carries no autoplay, so nothing of a
-   film is fetched until it is nearly in view: play() is what starts it. And
-   play() waits for the poster, so the still is there first and the film
-   takes over from it, instead of the two sharing the line. */
+   film is fetched until it is nearly in view, and not before its poster: the
+   still is there first and the film takes over from it, instead of the two
+   sharing the line. It starts when its edge comes into the window and no
+   earlier, because several of them tell a story from an empty sheet, and
+   nobody should arrive in the middle of it. */
 (function () {
   var films = document.querySelectorAll("video.film");
   if (!films.length) return;
@@ -47,6 +49,14 @@
     return;
   }
 
+  var coming = new IntersectionObserver(function (rows) {
+    rows.forEach(function (row) {
+      if (!row.isIntersecting || still.matches) return;
+      coming.unobserve(row.target);
+      row.target.preload = "auto";
+    });
+  }, { rootMargin: "900px 0px" });
+
   var watch = new IntersectionObserver(function (rows) {
     rows.forEach(function (row) {
       var v = row.target;
@@ -62,9 +72,9 @@
         v.pause();
       }
     });
-  }, { rootMargin: "400px 0px" });
+  }, { threshold: 0.08 });
 
   films.forEach(function (v) {
-    posted(v, function () { watch.observe(v); });
+    posted(v, function () { coming.observe(v); watch.observe(v); });
   });
 })();

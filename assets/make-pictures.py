@@ -66,7 +66,7 @@ def opened(path):
     nothing behind it, is not one."""
     im = Image.open(path)
     icc = im.info.get("icc_profile")
-    if im.format == "JPEG" and im.getexif().get(274, 1) != 1:
+    if im.getexif().get(274, 1) != 1:          # a phone lays the picture on its side
         im = ImageOps.exif_transpose(im)
     if im.mode == "P":
         im = im.convert("RGBA" if "transparency" in im.info else "RGB")
@@ -99,7 +99,8 @@ def part(im, box):
     x, y, w, h = box
     if x >= 0 and y >= 0 and x + w <= im.width and y + h <= im.height:
         return im.crop((x, y, x + w, y + h))
-    out = Image.new(im.mode, (w, h), (255,) * 3 + (0,) * (len(im.getbands()) - 3))
+    out = Image.new(im.mode, (w, h), ((255,) * 3 if im.getpixel((0, 0))[:3] != PAPER else PAPER)
+                    + (0,) * (len(im.getbands()) - 3))
     out.paste(im, (-x, -y))
     return out
 
@@ -214,6 +215,10 @@ def steps(stem, im, photo):
 def make(job):
     stem, what, folder, again = job
     im = opened(os.path.join(folder, what["file"]))
+    if what.get("flat"):                       # cut out, but always seen on the page
+        sheet = Image.new("RGB", im.size, PAPER)
+        sheet.paste(im, mask=im.getchannel("A"))
+        im = sheet
     if "box" in what:
         im = part(im, what["box"])
     im = on_paper(im, what.get("sheet"))

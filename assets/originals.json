@@ -20,7 +20,7 @@
   "kind": "draw"
  },
  "distributary-06": {
-  "file": "google-docs/distributary-06.jpg",
+  "file": "distributary/ENLARGED PLAN BELOW GROUND.jpg",
   "kind": "draw"
  },
  "distributary-07": {
@@ -202,10 +202,6 @@
   "file": "google-docs/nha-09-four-views.png",
   "kind": "draw"
  },
- "bloom-render-levels": {
-  "file": "bloom-on-spring/Anna1.png",
-  "kind": "photo"
- },
  "bloom-on-spring-01": {
   "file": "bloom-on-spring/Screenshot 2026-12-20 191023.png",
   "kind": "draw"
@@ -219,9 +215,9 @@
   "kind": "photo",
   "box": [
    0,
-   391,
+   268,
    3600,
-   2268
+   2346
   ]
  },
  "bloom-model-hands": {
@@ -229,19 +225,19 @@
   "kind": "photo",
   "box": [
    0,
-   284,
+   128,
    3600,
-   2081
+   2204
   ]
  },
  "bloom-model-plan": {
   "file": "bloom-on-spring/photoshopmodel3.png",
   "kind": "photo",
   "box": [
-   156,
-   210,
-   3444,
-   2188
+   0,
+   22,
+   3600,
+   2360
   ]
  },
  "bloom-plan-1": {
@@ -270,36 +266,6 @@
   "file": "bloom-on-spring/BOS Final Short Sec.jpg",
   "kind": "draw"
  },
- "bloom-exploded": {
-  "file": "bloom-on-spring/Final BoS Site Exploded.jpg",
-  "kind": "draw",
-  "sheet": [
-   255,
-   255,
-   255
-  ]
- },
- "bloom-sketch-2nd": {
-  "file": "bloom-on-spring/Untitled_Artwork 51 copy.png",
-  "kind": "draw",
-  "box": [
-   561,
-   204,
-   1581,
-   1337
-  ]
- },
- "bloom-sketch-mushrooms": {
-  "file": "bloom-on-spring/Untitled_Artwork 52 copy.png",
-  "kind": "draw",
-  "box": [
-   480,
-   115,
-   1053,
-   2470
-  ],
-  "fine": 66
- },
  "cover-distributary": {
   "file": "distributary/cover.jpg",
   "kind": "photo"
@@ -325,13 +291,13 @@
   "kind": "photo"
  },
  "cover-bloom-on-spring": {
-  "file": "bloom-on-spring/Anna1.png",
+  "file": "bloom-on-spring/AnnaTouchup3.png",
   "kind": "photo",
   "box": [
-   360,
+   480,
    0,
-   2880,
-   2880
+   2400,
+   2400
   ]
  },
  "w-drawing-1": {
@@ -439,5 +405,124 @@
    5380,
    5341
   ]
+ },
+ "harvest-hub-08": {
+  "file": "harvest-hub/VIEW_01-01.jpg",
+  "kind": "draw"
+ },
+ "bamboo-u-01": {
+  "file": "bamboo-u/ZGFX8094_clean.JPEG",
+  "kind": "photo",
+  "fine": 72
+ },
+ "bamboo-u-02": {
+  "file": "bamboo-u/IMG_7860.jpeg",
+  "kind": "photo",
+  "box": [
+   0,
+   107,
+   2142,
+   2749
+  ],
+  "fine": 72
+ },
+ "bamboo-u-03": {
+  "file": "bamboo-u/IMG_7882.jpeg",
+  "kind": "photo",
+  "fine": 72
+ },
+ "bamboo-u-04": {
+  "file": "bamboo-u/DSC09626.jpg",
+  "kind": "photo"
+ },
+ "bamboo-u-05": {
+  "file": "bamboo-u/IMG_0752.jpeg",
+  "kind": "photo",
+  "fine": 72
+ },
+ "bamboo-u-06": {
+  "file": "bamboo-u/IMG_7916.jpeg",
+  "kind": "photo"
+ },
+ "bamboo-u-07": {
+  "file": "bamboo-u/IMG_7917.jpeg",
+  "kind": "photo"
+ },
+ "cover-bamboo-u": {
+  "file": "bamboo-u/IMG_7916.jpeg",
+  "kind": "photo",
+  "box": [
+   0,
+   361,
+   2142,
+   2142
+  ]
+ },
+ "bench-01": {
+  "file": "bench/IMG_8763.jpg",
+  "kind": "photo",
+  "box": [
+   0,
+   16,
+   3261,
+   4268
+  ]
+ },
+ "bench-02": {
+  "file": "bench/IMG_8767.JPG",
+  "kind": "photo"
+ },
+ "bench-03": {
+  "file": "bench/IMG_8758.jpg",
+  "kind": "photo",
+  "box": [
+   0,
+   101,
+   4862,
+   4078
+  ]
+ },
+ "cover-bench": {
+  "file": "bench/IMG_8763.jpg",
+  "kind": "photo",
+  "box": [
+   0,
+   820,
+   3261,
+   3261
+  ]
+ },
+ "plaster-moss-01": {
+  "file": "plaster-moss/IMG_5206.png",
+  "kind": "photo",
+  "box": [
+   330,
+   560,
+   5070,
+   2430
+  ],
+  "flat": true
+ },
+ "plaster-moss-02": {
+  "file": "plaster-moss/IMG_5203.png",
+  "kind": "photo",
+  "box": [
+   130,
+   920,
+   4550,
+   2150
+  ],
+  "flat": true
+ },
+ "cover-plaster-moss": {
+  "file": "plaster-moss/IMG_5206.png",
+  "kind": "photo",
+  "box": [
+   3380,
+   700,
+   2360,
+   2360
+  ],
+  "flat": true
  }
 }

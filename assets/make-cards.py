@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 The picture a link shows when it is sent on WhatsApp, LinkedIn or by mail:
-1200 x 630, one for the site and one for each project, cut from the plates.
+1200 x 630, one for the site and one for each page, cut from the plates.
 
     python3 assets/make-cards.py
 
@@ -18,10 +18,14 @@ CARDS = {
     "distributary":    ("distributary-01", .50, .52),
     "house-in-common": ("house-in-common-01", .50, .52),
     "tilt":            ("tilt-01", .50, .60),
-    "topo-on-topo":    ("topo-on-topo-05", .50, .46),
+    "topo-on-topo":    ("topo-on-topo-model", .50, .50),
     "nha":             ("nha-05", .50, .50),
     "harvest-hub":     ("harvest-hub-07", .50, .50),
-    "bloom-on-spring": ("bloom-render-levels", .50, .45),
+    "bloom-on-spring": ("bloom-render-garden", .50, .50),
+    "explorations":    ("bamboo-u-06", .50, .44),
+    "bamboo-u":        ("bamboo-u-06", .50, .44),
+    "bench":           ("bench-01", .50, .54),
+    "plaster-moss":    ("plaster-moss-01", .50, .50),
 }
 
 os.makedirs(OUT, exist_ok=True)

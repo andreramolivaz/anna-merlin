@@ -2,9 +2,9 @@
 """
 Write the pages from the content file.
 
-Seven project pages that have to agree with one another, an index in front
-of them and two more tabs beside: written by hand they drift apart within a
-week, so they are generated from one description and one template.
+Seven projects and three explorations that have to agree with one another, and
+an index in front of each lot: written by hand they drift apart within a week,
+so they are generated from one description and one template.
 
     python3 build-site.py <site root>
 """
@@ -119,9 +119,10 @@ def film(stem, cap):
     Muted, looping and inline, because it is a drawing that moves rather
     than a film someone chose to watch — a play button would ask a
     question the page does not need to ask. The poster is the first frame,
-    so the page shows the right thing before a byte of video has arrived,
-    and anyone who has asked for less motion is given the controls and is
-    left alone (`assets/js/film.js`).
+    or for one that draws itself the finished drawing, so the page shows the
+    right thing before a byte of video has arrived, and anyone who has asked
+    for less motion is given the controls and is left alone
+    (`assets/js/film.js`).
 
     Nothing of it is fetched until it is nearly in view: two megabytes of
     film used to race the pictures for the same line."""
@@ -216,48 +217,70 @@ def head(title, desc, css, current, sent, still=None):
 """
 
 
-# ---------------------------------------------------------------- the index
+# --------------------------------------------------- the two indexes
 
-def works_page():
+# Works and explorations are the same two pages with something else in them:
+# an index of three squares to a row, and a page behind each.
+WORKS = dict(items=PROJECTS, name="works", page="works.html", behind="work-")
+EXPLORED = dict(items=EXPLORATIONS, name="explorations", page="explorations.html",
+                behind="exploration-")
+
+
+def address(where, p):
+    return f"{where['behind']}{p['slug']}.html"
+
+
+def line(p):
+    """What stands under the name: the studio, or what kind of thing it is."""
+    return p.get("studio_line") or p["kind_line"]
+
+
+def index_page(where):
     cards = []
-    for i, p in enumerate(PROJECTS):         # all seven are on the first screen
+    for i, p in enumerate(where["items"]):   # all of them are on the first screen
         cards.append(f"""      <li>
-        <a class="work-card" href="work-{p['slug']}.html">
+        <a class="work-card" href="{address(where, p)}">
           <span class="work-shot">{picture(p['cover'], p['title'], COVER, now=True, first=i < 3)}</span>
           <p class="work-name">{p['title']}</p>
-          <p class="work-meta">{p['studio_line']}</p>
+          <p class="work-meta">{line(p)}</p>
         </a>
       </li>""")
-    return (head("works — Anna Merlin", "Works by Anna Merlin.",
-                 ["site.css", "works.css"], "works.html",
-                 card("works — Anna Merlin", "Works by Anna Merlin.", "works.html", "home")) +
-            '\n  <main class="works-page">\n    <ul class="works-grid">\n' +
+    name = where["name"]
+    said = f"{name.capitalize()} by Anna Merlin."
+    return (head(f"{name} — Anna Merlin", said, ["site.css", "works.css"], where["page"],
+                 card(f"{name} — Anna Merlin", said, where["page"],
+                      "home" if where is WORKS else name)) +
+            '\n  <main class="works-page is-index">\n    <ul class="works-grid">\n' +
             "\n".join(cards) +
             "\n    </ul>\n  </main>\n"
             "\n" + scripts("tabs", "opening", "ahead") + "</body>\n</html>\n")
 
 
-# -------------------------------------------------------- a single project
+# -------------------------------------------------------- what is behind
 
-def project_page(p):
-    opens = p["blocks"][0]                   # a film stands first on one page
+def facts(p):
+    rows = p.get("facts") or [("year", p["year"]), ("place", p["place"]),
+                              ("studio", p["studio_line"]), ("professor", p["professor"])]
+    return "\n".join(f"        <dt>{k}</dt><dd>{v}</dd>" for k, v in rows)
+
+
+def project_page(where, p):
+    opens = p["blocks"][0]                   # should a film ever stand first
     still = poster(opens[1]) if opens[0] == "film" else None
-    out = [head(f"{p['title']} — Anna Merlin", f"{p['title']}, {p['studio_line']}.",
-                ["site.css", "works.css"], "works.html",
-                card(f"{p['title']} — Anna Merlin", f"{p['studio_line']}, {p['year']}.",
-                     f"work-{p['slug']}.html", p["slug"]), still)]
+    year = dict(p["facts"])["year"] if "facts" in p else p["year"]
+    out = [head(f"{p['title']} — Anna Merlin", f"{p['title']}, {line(p)}.",
+                ["site.css", "works.css"], where["page"],
+                card(f"{p['title']} — Anna Merlin", f"{line(p)}, {year}.",
+                     address(where, p), p["slug"]), still)]
     out.append(f"""
   <main class="works-page{' opens-on-two' if opens[0] == 'row' else ''}">
 
-    <a class="back" href="works.html">&larr; all works</a>
+    <a class="back" href="{where['page']}">&larr; all {where['name']}</a>
 
     <div class="project-head">
       <h1 class="project-title">{p['title']}</h1>
       <dl class="project-facts">
-        <dt>year</dt><dd>{p['year']}</dd>
-        <dt>place</dt><dd>{p['place']}</dd>
-        <dt>studio</dt><dd>{p['studio_line']}</dd>
-        <dt>professor</dt><dd>{p['professor']}</dd>
+{facts(p)}
       </dl>
     </div>
 
@@ -270,13 +293,16 @@ def project_page(p):
         seen += 1
         return picture(stem, alt, sizes, now=seen <= 2, first=seen == 1)
 
+    # a few lines run straight across the page; more than that, in two columns
+    note = "project-note short" if len(p["text"]) < 330 else "project-note"
+    words = f"""    </ul>
+
+    <p class="{note}">{p['text']}</p>
+"""
+
     for n, block in enumerate(p["blocks"]):
         if n == 1:                           # the first picture, then the words
-            out.append(f"""    </ul>
-
-    <p class="project-note">{p['text']}</p>
-
-    <ul class="project-plates">""")
+            out.append(words + '\n    <ul class="project-plates">')
         if block[0] == "one":
             _, stem, cap, note = block
             out.append(f"""      <li><figure>{shown(stem, cap or p['title'], PLATE)}{caption(cap, note)}
@@ -305,34 +331,10 @@ def project_page(p):
             out.append(f'      <li class="said"><p>{block[1]}</p></li>')
 
     films = ["film"] if any(b[0] == "film" for b in p["blocks"]) else []
-    out.append("    </ul>\n\n  </main>\n")
+    out.append(("    </ul>\n" if len(p["blocks"]) > 1 else words) + "\n  </main>\n")
     out.append(scripts("tabs", "opening", "closer", *films, "ahead"))
     out.append("</body>\n</html>\n")
     return "\n".join(out)
-
-
-# ------------------------------------------------------------ explorations
-
-def explorations_page():
-    items = "\n".join(
-        f'      <li><span class="exp-name">{n}</span></li>' for n in EXPLORATIONS)
-    return (head("explorations — Anna Merlin",
-                 "Explorations by Anna Merlin.",
-                 ["site.css", "works.css"], "explorations.html",
-                 card("explorations — Anna Merlin", "Explorations by Anna Merlin.",
-                      "explorations.html", "home")) +
-            f"""
-  <main class="works-page">
-    <h1 class="exp-title">explorations</h1>
-    <ul class="exp-list">
-{items}
-    </ul>
-    <p class="exp-note">Being photographed and drawn up. Back shortly.</p>
-  </main>
-
-{scripts("tabs")}</body>
-</html>
-""")
 
 
 # -------------------------------------------------------------- the plates
@@ -358,12 +360,14 @@ window.PLATES = [
 
 
 if __name__ == "__main__":
-    open(os.path.join(ROOT, "works.html"), "w", encoding="utf-8").write(works_page())
-    for p in PROJECTS:
-        open(os.path.join(ROOT, f"work-{p['slug']}.html"), "w",
-             encoding="utf-8").write(project_page(p))
-    open(os.path.join(ROOT, "explorations.html"), "w",
-         encoding="utf-8").write(explorations_page())
-    open(os.path.join(ROOT, "assets", "js", "plates.js"), "w",
-         encoding="utf-8").write(plates_js())
-    print(f"{len(PROJECTS)} project pages, the index, explorations and the field")
+    def write(name, text):
+        with open(os.path.join(ROOT, name), "w", encoding="utf-8") as f:
+            f.write(text)
+
+    for where in (WORKS, EXPLORED):
+        write(where["page"], index_page(where))
+        for p in where["items"]:
+            write(address(where, p), project_page(where, p))
+    write(os.path.join("assets", "js", "plates.js"), plates_js())
+    print(f"{len(PROJECTS)} projects, {len(EXPLORATIONS)} explorations, "
+          f"their two indexes and the field")

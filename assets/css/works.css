@@ -1,5 +1,5 @@
 /* =========================================================
-   works — the index, the pages behind it, and explorations
+   works and explorations — the two indexes and the pages behind them
 
    The index is a plain grid of squares: a picture and the studio under it.
    Nothing hovers into anything else; the name thickens, as everywhere else
@@ -18,6 +18,9 @@ html.works, html.works body { height: auto; overflow: visible; }
            clamp(16px, 2.6vw, 36px)
            clamp(70px, 14vw, 150px);
 }
+
+/* an index of one row stands whole in a laptop's window */
+.works-page.is-index { padding-bottom: clamp(48px, 7vw, 92px); }
 
 /* Three across at every width. The squares shrink with the screen rather
    than the rows reflowing, so the index keeps the same shape on a phone
@@ -133,6 +136,10 @@ html.works, html.works body { height: auto; overflow: visible; }
 
 .project-note { margin: 0 0 clamp(34px, 5vw, 60px); }
 
+/* a few lines do not make two columns: they run straight across, and the last
+   of them never holds a single word */
+.project-note.short { columns: auto; text-wrap: pretty; }
+
 /* --- the picture first, then the words ------------------------------- */
 
 /* A project used to open on a full screen of text. Its first picture now
@@ -180,9 +187,9 @@ html.works, html.works body { height: auto; overflow: visible; }
   background: center / 100% 100% no-repeat;
 }
 
-/* A pair: either one caption under both, or a caption each. Each picture takes
-   the width its shape asks for, so the two are exactly as tall as each other
-   (`level()` in build-site.py works it out). */
+/* Side by side, two or three: either one caption under them, or a caption each.
+   Each picture takes the width its shape asks for, so they are all exactly as
+   tall as one another (`level()` in build-site.py works it out). */
 .project-plates .duo,
 .project-plates .row {
   display: grid;
@@ -247,61 +254,12 @@ html.works, html.works body { height: auto; overflow: visible; }
   font-weight: 600;
 }
 
-/* =========================================================
-   explorations
-   ========================================================= */
-
-.exp-title {
-  margin: 0 0 clamp(26px, 5vw, 48px);
-  font-size: clamp(28px, 5vw, 46px);
-  font-weight: 300;
-  line-height: 1.05;
-}
-
-.exp-list {
-  margin: 0 0 clamp(34px, 6vw, 60px);
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid rgba(23, 22, 20, .12);
-}
-
-.exp-list li {
-  padding: clamp(14px, 2.2vw, 22px) 0;
-  border-bottom: 1px solid rgba(23, 22, 20, .12);
-}
-
-/* On a laptop the three stand side by side, on the same three columns as the
-   works, so the page is used from edge to edge and their pictures will find
-   their place already there. */
-@media (min-width: 700px) {
-  .exp-list {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    column-gap: clamp(9px, 1.7vw, 22px);
-    border-top: 0;
-  }
-
-  .exp-list li { border-top: 1px solid rgba(23, 22, 20, .26); border-bottom: 0; }
-}
-
-.exp-name {
-  font-size: clamp(17px, 2.6vw, 24px);
-  font-weight: 300;
-}
-
-.exp-note {
-  margin: 0;
-  font-size: 11px;
-  letter-spacing: .19em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
-}
-
 @media (max-width: 560px) {
   /* the index stays three across; only the pictures inside a project drop
      to one column, because those are meant to be read */
   .project-plates .duo,
   .project-plates .row { grid-template-columns: 1fr; }
+  .project-plates .row { row-gap: 28px; }    /* a caption stays with its own picture */
 
   /* a project that opens on two pictures: here too it is one picture, then
      the words, then the other */

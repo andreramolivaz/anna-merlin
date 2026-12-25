@@ -5,6 +5,7 @@
    project page that is the first picture, and works.css names it. Here the
    other end is named: on the index, the cover that was tapped, or on the way
    back the one of the project we came from. Only one at a time may have it.
+   Works and explorations go by the same rule.
 
    A browser that does not know the idea ignores all of it. */
 (function () {
@@ -18,7 +19,7 @@
   var keep = { get: function () { try { return sessionStorage.getItem("came-from"); } catch (e) { return null; } },
                set: function (v) { try { sessionStorage.setItem("came-from", v); } catch (e) {} } };
   var here = location.pathname.split("/").pop();
-  if (/^work-/.test(here)) keep.set(here);
+  if (/^(work|exploration)-/.test(here)) keep.set(here);
   else {
     var from = keep.get(), card = from && document.querySelector('a.work-card[href="' + from + '"]');
     if (card) carry(card.querySelector("img"));
