@@ -70,7 +70,10 @@ def signature():
     mask = mask.convert("L").resize((ACROSS, round(h * k / fine)), Image.LANCZOS)
     sheet = Image.new("RGB", (1200, 630), BROWN)
     sheet.paste(WHITE, ((1200 - mask.width) // 2, (630 - mask.height) // 2), mask)
-    sheet.save(os.path.join(OUT, "signature.jpg"), quality=92, subsampling=0, optimize=True)
+    # under its own name, and under the two that the apps which keep a copy of
+    # an old preview may still ask for
+    for name in ("signature", "home", "explorations"):
+        sheet.save(os.path.join(OUT, name + ".jpg"), quality=92, subsampling=0, optimize=True)
 
 
 os.makedirs(OUT, exist_ok=True)
