@@ -147,6 +147,13 @@ html.works, html.works body { height: auto; overflow: visible; }
   height: auto;
 }
 
+/* The soft preview each picture carries in the page itself: it holds the
+   place until the real one lands on top, so nothing is ever blank. */
+.work-shot img,
+.project-plates img {
+  background: center / 100% 100% no-repeat;
+}
+
 /* a pair: either one caption under both, or a caption each */
 .project-plates .duo,
 .project-plates .row {

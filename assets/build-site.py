@@ -8,9 +8,12 @@ week, so they are generated from one description and one template.
 
     python3 build-site.py <site root>
 """
+import base64
+import io
 import os
+import re
 import sys
-from PIL import Image
+from PIL import Image, ImageFilter
 from content import PROJECTS, EXPLORATIONS, WELCOME
 
 ROOT = sys.argv[1]
@@ -29,18 +32,70 @@ def size(stem):
     raise SystemExit(f"missing picture: {stem}")
 
 
-def picture(stem, alt, cls=""):
+# How wide each kind of picture is drawn. Without this the browser has to
+# assume "as wide as the screen", and a phone fetched the large file for a
+# square of 113 pixels.
+COVER = "(max-width: 600px) 29.5vw, (max-width: 1360px) 30.6vw, 416px"
+PLATE = "(max-width: 615px) calc(100vw - 32px), (max-width: 1360px) 95vw, 1288px"
+PAIR = "(max-width: 560px) calc(100vw - 32px), (max-width: 1360px) 47vw, 634px"
+
+
+def widths(stem):
+    """The light copies there are of a picture, from make-responsive.py."""
+    folder = os.path.join(IMG, "r")
+    hits = (re.fullmatch(re.escape(stem) + r"-(\d+)\.avif", f)
+            for f in os.listdir(folder))
+    return sorted(int(m[1]) for m in hits if m)
+
+
+def preview(stem):
+    """The picture at 32 pixels, out of focus, written into the page itself.
+
+    It arrives with the text, so the place of a plate is never an empty
+    rectangle: there is a soft version of the drawing in it from the first
+    moment, and the real one lands on top. A cut-out gets none, because the
+    preview would show through where the drawing is transparent."""
     w, h, ext = size(stem)
+    with Image.open(os.path.join(IMG, f"{stem}.{ext}")) as im:
+        if "A" in im.getbands():
+            return ""
+        small = im.convert("RGB").resize((32, max(1, round(32 * h / w))),
+                                         Image.LANCZOS)
+    b = io.BytesIO()
+    small.filter(ImageFilter.GaussianBlur(1)).save(
+        b, "WEBP", quality=90, method=6, use_sharp_yuv=True)
+    data = base64.b64encode(b.getvalue()).decode()
+    return f' style="background-image:url(data:image/webp;base64,{data})"'
+
+
+def picture(stem, alt, sizes, now=False, first=False):
+    """One picture: the light copies first, her original as the fallback.
+
+    `now` is for what is on screen when the page opens; everything else
+    waits its turn (`assets/js/ahead.js` sees to it that the turn comes
+    before the thumb does)."""
+    w, h, ext = size(stem)
+    light = widths(stem)
+    if not light:
+        raise SystemExit(f"no light copies of {stem}: run assets/make-responsive.py")
+    avif = ", ".join(f"assets/img/r/{stem}-{n}.avif {n}w" for n in light)
     sm = os.path.join(IMG, f"{stem}-sm.{ext}")
-    srcset = ""
+    old = ""
     if os.path.exists(sm):
         with Image.open(sm) as im:
-            srcset = (f'\n       srcset="assets/img/{stem}-sm.{ext} {im.width}w, '
-                      f'assets/img/{stem}.{ext} {w}w"')
-    c = f' class="{cls}"' if cls else ""
-    return (f'<img{c} src="assets/img/{stem}.{ext}"{srcset}\n'
-            f'       width="{w}" height="{h}" loading="lazy" decoding="async"\n'
-            f'       alt="{alt}">')
+            old = (f'\n         srcset="assets/img/{stem}-sm.{ext} {im.width}w, '
+                   f'assets/img/{stem}.{ext} {w}w" sizes="{sizes}"')
+    how = 'loading="lazy" decoding="async"'
+    if now:
+        how = 'fetchpriority="high"' if first else 'loading="eager"'
+    return (f'<picture><source type="image/avif" srcset="{avif}"\n'
+            f'         sizes="{sizes}"><img src="assets/img/{stem}.{ext}"{old}\n'
+            f'         width="{w}" height="{h}" {how}{preview(stem)}\n'
+            f'         alt="{alt}"></picture>')
+
+
+def poster(stem):
+    return f"assets/img/r/{stem}-poster.webp"
 
 
 def film(stem, cap):
@@ -51,11 +106,15 @@ def film(stem, cap):
     question the page does not need to ask. The poster is the first frame,
     so the page shows the right thing before a byte of video has arrived,
     and anyone who has asked for less motion is given the controls and is
-    left alone (`assets/js/film.js`)."""
+    left alone (`assets/js/film.js`).
+
+    Nothing of it is fetched until it is nearly in view: two megabytes of
+    film used to race the pictures for the same line."""
     w, h, _ = size(f"{stem}-poster")
-    return (f'<video class="film" autoplay muted loop playsinline\n'
-            f'       poster="assets/img/{stem}-poster.jpg"\n'
+    return (f'<video class="film" muted loop playsinline preload="none"\n'
+            f'       poster="{poster(stem)}"\n'
             f'       width="{w}" height="{h}" aria-label="{cap}">\n'
+            f'        <source src="assets/video/{stem}-sm.mp4" type="video/mp4" media="(max-width: 760px)">\n'
             f'        <source src="assets/video/{stem}.mp4" type="video/mp4">\n'
             f'      </video>')
 
@@ -72,13 +131,16 @@ def caption(text, note):
     return out
 
 
-def head(title, desc, css, current):
+def head(title, desc, css, current, still=None):
     nav = "\n".join(
         f'      <a class="nav-item" href="{href}" data-label="{label}"'
         f'{" aria-current=\"page\"" if href == current else ""}>\n'
         f'        <span>{label}</span>\n      </a>'
         for href, label in TABS)
     sheets = "\n".join(f'  <link rel="stylesheet" href="assets/css/{c}">' for c in css)
+    if still:      # a browser looks ahead for pictures, but not for a film's poster
+        sheets = (f'  <link rel="preload" as="image" fetchpriority="high"\n'
+                  f'        href="{still}">\n' + sheets)
     return f"""<!doctype html>
 <html lang="en" class="works">
 <head>
@@ -117,10 +179,10 @@ def head(title, desc, css, current):
 
 def works_page():
     cards = []
-    for p in PROJECTS:
+    for i, p in enumerate(PROJECTS):         # all seven are on the first screen
         cards.append(f"""      <li>
         <a class="work-card" href="work-{p['slug']}.html">
-          <span class="work-shot">{picture(p['cover'], p['title'])}</span>
+          <span class="work-shot">{picture(p['cover'], p['title'], COVER, now=True, first=i < 3)}</span>
           <p class="work-name">{p['title']}</p>
           <p class="work-meta">{p['studio_line']}</p>
         </a>
@@ -129,14 +191,17 @@ def works_page():
                  ["site.css", "works.css"], "works.html") +
             '\n  <main class="works-page">\n    <ul class="works-grid">\n' +
             "\n".join(cards) +
-            "\n    </ul>\n  </main>\n\n</body>\n</html>\n")
+            "\n    </ul>\n  </main>\n"
+            '\n  <script src="assets/js/ahead.js" defer></script>\n</body>\n</html>\n')
 
 
 # -------------------------------------------------------- a single project
 
 def project_page(p):
+    opens = p["blocks"][0]                   # a film stands first on one page
+    still = poster(opens[1]) if opens[0] == "film" else None
     out = [head(f"{p['title']} — Anna Merlin", f"{p['title']}, {p['studio_line']}.",
-                ["site.css", "works.css"], "works.html")]
+                ["site.css", "works.css"], "works.html", still)]
     out.append(f"""
   <main class="works-page">
 
@@ -156,20 +221,27 @@ def project_page(p):
 
     <ul class="project-plates">""")
 
+    seen = 1 if still else 0                 # the first two come with the page
+
+    def shown(stem, alt, sizes):
+        nonlocal seen
+        seen += 1
+        return picture(stem, alt, sizes, now=seen <= 2, first=seen == 1)
+
     for block in p["blocks"]:
         if block[0] == "one":
             _, stem, cap, note = block
-            out.append(f"""      <li><figure>{picture(stem, cap or p['title'])}{caption(cap, note)}
+            out.append(f"""      <li><figure>{shown(stem, cap or p['title'], PLATE)}{caption(cap, note)}
       </figure></li>""")
         elif block[0] == "duo":
             _, stems, cap, note = block
-            imgs = "\n        ".join(picture(s, cap or p["title"]) for s in stems)
+            imgs = "\n        ".join(shown(s, cap or p["title"], PAIR) for s in stems)
             out.append(f"""      <li><figure class="duo">
         {imgs}{caption(cap, note)}
       </figure></li>""")
         elif block[0] == "row":
             figs = "\n        ".join(
-                f'<figure>{picture(s, c)}{caption(c, None)}</figure>'
+                f'<figure>{shown(s, c, PAIR)}{caption(c, None)}</figure>'
                 for s, c in block[1])
             out.append(f"""      <li class="row">
         {figs}
@@ -184,6 +256,7 @@ def project_page(p):
     out.append("    </ul>\n\n  </main>\n")
     if any(b[0] == "film" for b in p["blocks"]):
         out.append('  <script src="assets/js/film.js" defer></script>')
+    out.append('  <script src="assets/js/ahead.js" defer></script>')
     out.append("\n</body>\n</html>\n")
     return "\n".join(out)
 
@@ -218,16 +291,17 @@ def plates_js():
         w, h, ext = size(stem)
         kind = "photo" if "model" in stem else "draw"
         lines.append(f'  {{ src: "assets/img/{stem}.{ext}", w: {w:4d}, h: {h:4d}, '
-                     f'kind: "{kind}", title: "{title}" }},')
+                     f'kind: "{kind}", light: {widths(stem)}, title: "{title}" }},')
     return ("""/* The plates on the field — the pictures from Anna's "welcome page pics".
 
    Most carry real transparency, so they lie over one another the way
    tracing paper does rather than each bringing its own white rectangle.
    The few that are whole rectangles stay as they are.
 
-   Adding one: drop the file in assets/img, run assets/make-small.py, and
-   add a line here with its true pixel size — a plate is never shown wider
-   than w / TUNE.grain. */
+   Adding one: drop the file in assets/img, run assets/make-small.py and
+   assets/make-responsive.py, and add a line here with its true pixel size —
+   a plate is never shown wider than w / TUNE.grain. `light` lists the
+   widths there are of it in assets/img/r. */
 window.PLATES = [
 """ + "\n".join(lines) + "\n];\n\nwindow.PLATES_SPARE = [];\n")
 

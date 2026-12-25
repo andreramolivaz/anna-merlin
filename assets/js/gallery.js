@@ -147,7 +147,20 @@
       img.decoding = "async";
       img.fetchPriority = "low";   /* never ahead of the stylesheet or the intro */
       img.draggable = false;
-      el.appendChild(img);
+
+      /* The same picture as AVIF, at the widths it exists in: half the
+         weight, and the browser falls back to the img by itself. Held back
+         in data- like everything else here. */
+      const stem  = item.src.slice(item.src.lastIndexOf("/") + 1, dot);
+      const light = document.createElement("source");
+      light.type = "image/avif";
+      light.dataset.srcset = (item.light || [])
+        .map((w) => `assets/img/r/${stem}-${w}.avif ${w}w`).join(", ");
+      light.sizes = img.sizes;
+
+      const pic = document.createElement("picture");
+      pic.append(light, img);
+      el.appendChild(pic);
 
       /* A staggered grid in 0-to-1 coordinates: each plate starts from its
          own cell and wanders a little out of it. */
@@ -352,7 +365,10 @@
 
   function open(i) {
     const p = plates[i];
-    lensImg.src = p.item.src;
+    /* at full size, as AVIF if that is what this browser has been taking */
+    const here = p.el.querySelector("img").currentSrc;
+    lensImg.src = /\.avif$/.test(here)
+      ? here.replace(/-\d+\.avif$/, `-${p.item.w}.avif`) : p.item.src;
     lensImg.alt = label(p.item);
     /* the same courtesy in full view: never shown wider than it really is.
        As a custom property, so the stylesheet can still cap it to the
@@ -432,6 +448,7 @@
     if (shown) return;
     shown = true;
     stage.classList.add("is-ready");
+    document.dispatchEvent(new Event("field:ready"));   /* see ahead.js */
   }
 
   function fetchPlates() {
@@ -442,6 +459,8 @@
       const tick = () => { if (--left <= 0) reveal(); };
       img.addEventListener("load", tick, { once: true });
       img.addEventListener("error", tick, { once: true });
+      const light = img.previousElementSibling;
+      if (light.dataset.srcset) light.srcset = light.dataset.srcset;
       img.srcset = img.dataset.srcset;
       img.src = img.dataset.src;
     });

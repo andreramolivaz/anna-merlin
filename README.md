@@ -32,6 +32,7 @@ puts them:
     ("one",  stem, caption, note)          one picture, full width
     ("duo",  [stem, stem], caption, note)  two side by side, one caption
     ("row",  [(stem, caption), ...])       two side by side, a caption each
+    ("film", stem, caption, note)          a short silent loop, full width
     ("para", text)                         a paragraph of hers between plates
 
 `cv.html` and `index.html` are hand-written and are not touched by the
@@ -113,10 +114,47 @@ Two rules it follows:
 `assets/make-small.py` writes the `-sm` copies on their own, for when a
 picture is added by hand. Run it from the site root.
 
+`assets/make-responsive.py` writes `assets/img/r/`: every picture at the few
+widths it is really drawn at, as AVIF, which needs about half the bytes for
+the same drawing. The files beside them are the originals and the fallback
+for a browser too old for AVIF. So a new picture goes: into `assets/img`,
+then `make-small.py`, `make-responsive.py`, `build-site.py`.
+
 `assets/parse_docx.py` is how the captions got here: Google Docs refuses to
 export a large document, but a DOCX export carries every embedded picture
 downsampled to 2048px **in document order**, which is what matches each
 caption to the picture it belongs to.
+
+## Why the pictures are there before the thumb is
+
+They were not, at first. The markup offered two sizes of each picture and
+never said how wide the picture is *drawn*, and a browser that is not told
+assumes the whole width of the screen. A phone was fetching the 1000px cover
+for a square of 113, seven times over. That line is `sizes`: it lives at the
+top of `picture()` in `build-site.py` as `COVER`, `PLATE` and `PAIR`, and if
+the grid or the page width ever changes, those three change with it.
+
+The rest is order:
+
+- What is on screen when a page opens is asked for at once. Everything else
+  is lazy, and `assets/js/ahead.js` asks for it as soon as the first
+  pictures have landed, two at a time, instead of waiting for the scroll.
+- On the index the same script then fetches each project's page and its
+  first picture, so a project opens with its picture already here. The home
+  page does it for the index, once the field is up — never while the
+  signature writes.
+- Every picture carries itself at 32 pixels, out of focus, inside the html.
+  Its place is never blank, even on a bad line.
+- A film is fetched only when it is nearly in view, and after its own still.
+  Phones get the `-sm` one, made with
+
+      ffmpeg -i assets/video/X.mp4 -vf scale=1088:680:flags=lanczos \
+        -c:v libx264 -preset veryslow -crf 25 -pix_fmt yuv420p -an \
+        -movflags +faststart assets/video/X-sm.mp4
+
+Measured in Safari's engine at phone size, on a slow 2.5 Mbit/s line: the
+index went from 4.6 seconds to 0.7 for all seven covers, and the average wait
+for a picture, over all the pages, from 1.4 seconds to 0.02.
 
 ## Colour
 

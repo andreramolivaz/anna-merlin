@@ -45,6 +45,12 @@ a { color: inherit; text-decoration: none; }
 
 ::selection { background: var(--ink); color: var(--paper); }
 
+/* A picture is offered in several files. The elements that list them take no
+   part in the layout, so the image sits exactly where it would on its own —
+   the source as well, or it counts as a cell of its own in a grid. */
+picture { display: contents; }
+picture > source { display: none; }
+
 /* =========================================================
    header
    ========================================================= */
