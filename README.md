@@ -271,8 +271,9 @@ It asks for the file that has a point for every point of the screen at that
 size: often a larger one than the page itself ever uses (`data-near`, up to
 eight thousand pixels for the longest drawings).
 
-A film made from one of her drawings (`house-in-common-07`) opens that drawing
-in the same way: the still and the film carry the same name, and `film()` in
+A film made from one of her drawings (`house-in-common-07`: in it the warm and
+the cool air have no outline, in the drawing they do) opens that drawing in the
+same way: the still and the film carry the same name, and `film()` in
 `assets/build-site.py` writes down where the drawing is.
 
 ## How the field moves

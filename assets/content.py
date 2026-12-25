@@ -86,8 +86,9 @@ PROJECTS = [
     ("one", "house-in-common-05", "physical model", None),
     ("one", "house-in-common-06", "long section", None),
     # Her own thermal section, moving: the cool air comes in low, warms and
-    # leaves at the top, inside the shapes and along the dashes she drew. A
-    # click opens the drawing itself.
+    # leaves at the top, where her shapes are and along the dashes she drew.
+    # Air has no outline, so here the colours thin out into the rooms; a click
+    # opens the drawing itself, with the shapes as she cut them.
     ("film", "house-in-common-07", "thermal hierarchy",
      "This section shows how the building heats and cools itself without mechanical "
      "systems. Concrete and hemcrete floors absorb heat from the sun and from people "
