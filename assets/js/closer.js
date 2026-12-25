@@ -6,7 +6,8 @@
    goes back to its place on the page. The keyboard can do all of it too. */
 (function () {
   "use strict";
-  var plates = document.querySelectorAll(".project-plates picture > img");
+  /* a drawing that moves (film.js) opens the drawing it was made from */
+  var plates = document.querySelectorAll(".project-plates picture > img, .project-plates video[data-near]");
   if (!plates.length) return;
   var still = window.matchMedia("(prefers-reduced-motion: reduce)");
   var EASE = "cubic-bezier(.22,1,.36,1)";
@@ -25,18 +26,22 @@
   /* big enough to read: it fills the height of the screen, and is never less
      than about twice what it was on the page */
   function width(img) {
-    var r = img.naturalWidth / img.naturalHeight, w = img.getBoundingClientRect().width;
+    var r = img.getAttribute("width") / img.getAttribute("height"), w = img.getBoundingClientRect().width;
     return Math.round(Math.max(innerHeight * .8 * r, w * (innerWidth < 760 ? 2.1 : 1.7)));
   }
+  function shown(img) { return img.poster || img.currentSrc; }
   function largest(img) {
+    if (img.poster) return Array.prototype.some.call(document.images, function (i) {
+      return /\.avif/.test(i.currentSrc);
+    }) ? img.dataset.near : img.dataset.nearOld;
     var s = img.previousElementSibling, list = (s && /\.avif/.test(img.currentSrc) ? s.srcset : img.srcset) || "";
     return list.split(",").pop().trim().split(" ")[0] || img.currentSrc;
   }
   function open(img, x, y) {
     var r = img.getBoundingClientRect(), w = width(img);
     from = img;
-    big.src = img.currentSrc;                /* here already: it opens at once */
-    big.alt = img.alt;
+    big.src = shown(img);                    /* here already: it opens at once */
+    big.alt = img.alt || img.getAttribute("aria-label") || "";
     big.style.width = w + "px";
     big.style.height = Math.round(w * r.height / r.width) + "px";
     var sharp = new Image();

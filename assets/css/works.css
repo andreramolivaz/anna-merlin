@@ -344,8 +344,10 @@ html.works, html.works body { height: auto; overflow: visible; }
 /* A plan drawn for a sheet a metre wide is 358 pixels wide on a phone. A tap
    lays it on the page's own paper at a size that can be read, and a finger
    (or the mouse) moves it about. */
-.project-plates img { cursor: zoom-in; }
-.project-plates img:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
+.project-plates img,
+.film[data-near] { cursor: zoom-in; }
+.project-plates img:focus-visible,
+.film[data-near]:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
 
 .closer {
   position: fixed;

@@ -229,6 +229,10 @@ that can be read: it fills the height of the screen and is never less than
 about twice what it was. The point under the finger stays under the finger, a
 finger or the mouse moves it, and a tap, the cross or Escape puts it back.
 
+A film made from one of her drawings (`house-in-common-07`) opens that drawing
+in the same way: the still and the film carry the same name, and `film()` in
+`assets/build-site.py` writes down where the drawing is.
+
 ## How the field moves
 
 `assets/js/gallery.js`. The plates lie on one endless sheet: each one lives

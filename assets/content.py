@@ -85,7 +85,10 @@ PROJECTS = [
     ("one", "house-in-common-04", "second level plan", None),
     ("one", "house-in-common-05", "physical model", None),
     ("one", "house-in-common-06", "long section", None),
-    ("one", "house-in-common-07", "thermal hierarchy",
+    # Her own thermal section, moving: the cool air comes in low, warms and
+    # leaves at the top, inside the shapes and along the dashes she drew. A
+    # click opens the drawing itself.
+    ("film", "house-in-common-07", "thermal hierarchy",
      "This section shows how the building heats and cools itself without mechanical "
      "systems. Concrete and hemcrete floors absorb heat from the sun and from people "
      "during the day. At night they release it, as cool air comes in through low "

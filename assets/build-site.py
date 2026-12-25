@@ -122,7 +122,11 @@ def film(stem, cap):
     Nothing of it is fetched until it is nearly in view: two megabytes of
     film used to race the pictures for the same line."""
     w, h, _ = size(f"{stem}-poster")
-    return (f'<video class="film" muted loop playsinline preload="none"\n'
+    near = ""                           # the drawing it was made from, for a close up
+    if os.path.exists(os.path.join(IMG, f"{stem}.jpg")):
+        near = (f'\n       data-near="assets/img/r/{stem}-{widths(stem)[-1]}.avif"'
+                f' data-near-old="assets/img/{stem}.jpg"')
+    return (f'<video class="film" muted loop playsinline preload="none"{near}\n'
             f'       poster="{poster(stem)}"\n'
             f'       width="{w}" height="{h}" aria-label="{cap}">\n'
             f'        <source src="assets/video/{stem}-sm.mp4" type="video/mp4" media="(max-width: 760px)">\n'
