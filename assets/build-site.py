@@ -253,8 +253,7 @@ def index_page(where):
     found = (f"{'Architecture and interior design projects' if where is WORKS else 'Workshops, objects and material studies'}"
              f" by Anna Merlin: {listed}.")
     return (head(f"{name} — Anna Merlin", found, ["site.css", "works.css"], where["page"],
-                 card(f"{name} — Anna Merlin", said, where["page"],
-                      "home" if where is WORKS else name)) +
+                 card(f"{name} — Anna Merlin", said, where["page"], "signature")) +
             '\n  <main class="works-page is-index">\n    <ul class="works-grid">\n' +
             "\n".join(cards) +
             "\n    </ul>\n  </main>\n"

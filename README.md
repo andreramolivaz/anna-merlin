@@ -48,8 +48,9 @@ generator.
 WhatsApp, LinkedIn and mail read a few `og:` lines in the head of a page and
 show the picture they name. The generator writes them (`card()` in
 `build-site.py`); `index.html` and `cv.html` carry theirs by hand. The pictures
-are in `assets/img/og/`, cut by `assets/make-cards.py`: one for the site, one
-for each page. They need whole addresses: should the domain ever
+are in `assets/img/og/`, made by `assets/make-cards.py`: each project and
+each exploration shows itself; the home page, the two indexes and the cv show
+no project, only the signature on the brown. They need whole addresses: should the domain ever
 change, change `SITE` in `build-site.py`, the same lines in those two pages,
 `robots.txt` and `CNAME`.
 
