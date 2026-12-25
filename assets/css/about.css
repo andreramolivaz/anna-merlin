@@ -86,11 +86,8 @@ html.about, html.about body { height: auto; overflow: visible; }
   column-gap: var(--between);
 }
 
-.reach a {
-  display: block;
-  padding-top: 11px;
-  border-top: 1px solid rgba(23, 22, 20, .3);
-}
+/* No rules: the columns above are what holds these in place. */
+.reach a { display: block; }
 
 .reach a:focus-visible { outline: 1px solid var(--brown); outline-offset: 5px; }
 
@@ -125,10 +122,11 @@ html.about, html.about body { height: auto; overflow: visible; }
 
 .typed { font-weight: 300; transition: font-weight 160ms ease; }
 
-.reach a:hover .typed,
-.reach a:focus-visible .typed {
-  font-family: var(--font-bold);
-  font-weight: 600;
+.reach a:focus-visible .typed { font-family: var(--font-bold); font-weight: 600; }
+
+/* only where there is a cursor: a finger would leave it thick behind it */
+@media (hover: hover) {
+  .reach a:hover .typed { font-family: var(--font-bold); font-weight: 600; }
 }
 
 /* the page fades in over the one before it, as the works do */
@@ -138,18 +136,19 @@ html.about, html.about body { height: auto; overflow: visible; }
 /* --- a phone -------------------------------------------------------- */
 
 /* The signature beside the photograph, the text under both, and at the foot
-   of the screen one row for each way to reach her. */
+   of the screen one row for each way to reach her: what it is under the
+   photograph, where it leads under the signature. */
 @media (max-width: 900px) {
   .about-page {
+    --photo: minmax(120px, min(38%, 230px));
+    --between: 18px;
     gap: 28px;
     padding-top: calc(var(--header-h) + 18px);
     padding-bottom: max(14px, env(safe-area-inset-bottom));
   }
 
   .who {
-    grid-template-columns: minmax(120px, min(38%, 230px)) 1fr;
     grid-template-rows: auto auto;
-    column-gap: 18px;
     row-gap: 20px;
   }
 
@@ -161,7 +160,7 @@ html.about, html.about body { height: auto; overflow: visible; }
      opens rivers of white between the words. */
   .bio { grid-column: 1 / -1; }
   .bio p {
-    font-size: clamp(15px, 4.06vw, 21px);
+    font-size: clamp(14.4px, 4.06vw, 21px);
     line-height: 1.55;
     hyphens: auto;
     -webkit-hyphens: auto;
@@ -170,12 +169,19 @@ html.about, html.about body { height: auto; overflow: visible; }
 
   .reach { display: block; }
   .reach a {
-    display: flex;
+    display: grid;
+    grid-template-columns: var(--photo) 1fr;
+    column-gap: var(--between);
     align-items: baseline;
-    justify-content: space-between;
-    gap: 14px;
-    padding: 11px 0 12px;
+    padding: 9px 0 10px;
   }
   .label { margin: 0; font-size: 11px; }
-  .what { font-size: 17px; justify-items: end; }
+  .what { font-size: 17px; justify-self: start; }
+  .what::after { content: none; }
+}
+
+/* The narrowest phones: the address needs more than the signature leaves it. */
+@media (max-width: 370px) {
+  .reach a { grid-template-columns: 92px 1fr; }
+  .what { font-size: 16px; }
 }
