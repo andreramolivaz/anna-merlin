@@ -52,11 +52,14 @@ def level(stems):
 
 
 def widths(stem):
-    """The light copies there are of a picture, from make-responsive.py."""
+    """The light copies there are of a picture, from make-pictures.py: those a
+    page may ask for, and the one that is only for a close up, if there is."""
     folder = os.path.join(IMG, "r")
     hits = (re.fullmatch(re.escape(stem) + r"-(\d+)\.avif", f)
             for f in os.listdir(folder))
-    return sorted(int(m[1]) for m in hits if m)
+    all_ = sorted(int(m[1]) for m in hits if m)
+    page = [w for w in all_ if w < 2900]
+    return page, (all_[-1] if len(all_) > len(page) else None)
 
 
 def preview(stem):
@@ -86,9 +89,9 @@ def picture(stem, alt, sizes, now=False, first=False):
     waits its turn (`assets/js/ahead.js` sees to it that the turn comes
     before the thumb does)."""
     w, h, ext = size(stem)
-    light = widths(stem)
+    light, near = widths(stem)
     if not light:
-        raise SystemExit(f"no light copies of {stem}: run assets/make-responsive.py")
+        raise SystemExit(f"no light copies of {stem}: run assets/make-pictures.py")
     avif = ", ".join(f"assets/img/r/{stem}-{n}.avif {n}w" for n in light)
     sm = os.path.join(IMG, f"{stem}-sm.{ext}")
     old = ""
@@ -96,12 +99,13 @@ def picture(stem, alt, sizes, now=False, first=False):
         with Image.open(sm) as im:
             old = (f'\n         srcset="assets/img/{stem}-sm.{ext} {im.width}w, '
                    f'assets/img/{stem}.{ext} {w}w" sizes="{sizes}"')
+    up = f' data-near="assets/img/r/{stem}-{near}.avif"' if near else ""
     how = 'loading="lazy" decoding="async"'
     if now:
         how = 'fetchpriority="high"' if first else 'loading="eager"'
     return (f'<picture><source type="image/avif" srcset="{avif}"\n'
             f'         sizes="{sizes}"><img src="assets/img/{stem}.{ext}"{old}\n'
-            f'         width="{w}" height="{h}" {how}{preview(stem)}\n'
+            f'         width="{w}" height="{h}" {how}{up}{preview(stem)}\n'
             f'         alt="{alt}"></picture>')
 
 
@@ -124,7 +128,8 @@ def film(stem, cap):
     w, h, _ = size(f"{stem}-poster")
     near = ""                           # the drawing it was made from, for a close up
     if os.path.exists(os.path.join(IMG, f"{stem}.jpg")):
-        near = (f'\n       data-near="assets/img/r/{stem}-{widths(stem)[-1]}.avif"'
+        page, up = widths(stem)
+        near = (f'\n       data-near="assets/img/r/{stem}-{up or page[-1]}.avif"'
                 f' data-near-old="assets/img/{stem}.jpg"')
     return (f'<video class="film" muted loop playsinline preload="none"{near}\n'
             f'       poster="{poster(stem)}"\n'
@@ -338,17 +343,16 @@ def plates_js():
         w, h, ext = size(stem)
         kind = "photo" if "model" in stem else "draw"
         lines.append(f'  {{ src: "assets/img/{stem}.{ext}", w: {w:4d}, h: {h:4d}, '
-                     f'kind: "{kind}", light: {widths(stem)}, title: "{title}" }},')
+                     f'kind: "{kind}", light: {widths(stem)[0]}, title: "{title}" }},')
     return ("""/* The plates on the field — the pictures from Anna's "welcome page pics".
 
-   Most carry real transparency, so they lie over one another the way
-   tracing paper does rather than each bringing its own white rectangle.
-   The few that are whole rectangles stay as they are.
+   Most are cut out, so they lie over one another without each bringing its
+   own white rectangle. The few that are whole sheets go underneath.
 
-   Adding one: drop the file in assets/img, run assets/make-small.py and
-   assets/make-responsive.py, and add a line here with its true pixel size —
-   a plate is never shown wider than w / TUNE.grain. `light` lists the
-   widths there are of it in assets/img/r. */
+   Adding one: a line in assets/originals.json and one in WELCOME
+   (assets/content.py), then make-pictures.py and build-site.py. `light` lists
+   the widths there are of it in assets/img/r; a plate is never shown wider
+   than the last of them / TUNE.grain. */
 window.PLATES = [
 """ + "\n".join(lines) + "\n];\n\nwindow.PLATES_SPARE = [];\n")
 

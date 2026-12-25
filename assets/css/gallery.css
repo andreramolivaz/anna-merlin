@@ -114,7 +114,11 @@ main.intro.is-leaving .signature { opacity: 0; }
   display: block;
   width: 100%;
   height: auto;
+  opacity: 0;
+  transition: opacity 600ms ease;
 }
+
+.plate.is-here img { opacity: 1; }
 
 /* Nothing blends at paint time any more. Anything that stood on a white
    sheet — every drawing, and the model photographs shot against white — has
@@ -122,7 +126,7 @@ main.intro.is-leaving .signature { opacity: 0; }
    same result and costs the compositor nothing. Twelve blended layers were
    what made the field expensive to draw while the signature was writing,
    and Safari felt it far more than Chrome. Marked per plate in plates.js;
-   assets/bake-paper.py is what does it. */
+   assets/make-pictures.py is what does it. */
 
 .plate:focus-visible { outline: 1px solid var(--ink); outline-offset: 10px; }
 

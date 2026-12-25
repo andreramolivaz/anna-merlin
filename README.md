@@ -115,38 +115,47 @@ curve: change one and change the other.
 
 ## Pictures
 
-`assets/build-images.py` turns the originals into what the site serves. It
-takes a `plan.json` of `{kind: {stem: source}}` and writes a full and a small
-copy of each, where kind is `cover`, `project` or `welcome`.
+All of them come from Anna's own files, never from a picture pasted into a
+Google document: Google cuts those down to 2048 pixels by keeping one point in
+five and dropping the rest, and a line one pixel wide comes out as dashes.
+Every drawing on the site was like that until December 2026.
 
-Two rules it follows:
+`assets/originals.json` says which file of her Drive each picture is, and which
+part of it is shown. The files themselves are not here: they are two hundred
+megabytes. Put them in a folder, laid out as the paths in that list say, then
 
-- Anything carrying a real alpha channel is written as **WebP**. A cut-out
-  saved as PNG keeps every pixel of the background it no longer needs and
-  comes out several times larger for nothing.
-- A **white sheet is mapped onto the page colour**, and only a white one.
-  The sheets these were shot and scanned on run from about 244 to 255 and are
-  not neutral, so a flat multiply leaves each a few levels off the page —
-  exactly the faint box it was meant to remove. Each file is measured instead:
-  its own sheet is sent to `--paper` and the tone on either side is stretched
-  to follow. The sheet is read as the commonest pale tone in the whole
-  picture, not from the border, because several drawings carry contour lines
-  in the border and a border reading washes them out. A render with a beige
-  sky reads as "pale" too, so the mapping only runs when every channel of the
-  sheet is 240 or above.
+    python3 assets/make-pictures.py <folder>            what is missing
+    python3 assets/make-pictures.py <folder> --all      everything again
+    PYTHONPATH=assets python3 assets/build-site.py .
 
-`assets/make-small.py` writes the `-sm` copies on their own, for when a
-picture is added by hand. Run it from the site root.
+It writes, for each picture, a few widths as AVIF in `assets/img/r/`, and a
+JPEG or a WebP beside them for a browser too old for AVIF. Why those widths and
+that quality is said at the top of the file. A new picture is one line in
+`originals.json` and one in `content.py`.
 
-`assets/make-responsive.py` writes `assets/img/r/`: every picture at the few
-widths it is really drawn at, as AVIF, which needs about half the bytes for
-the same drawing. The files beside them are the originals and the fallback
-for a browser too old for AVIF. So a new picture goes: into `assets/img`,
-then `make-small.py`, `make-responsive.py`, `build-site.py`.
+What it takes care of:
 
-`assets/parse_docx.py` is how the captions got here: Google Docs refuses to
-export a large document, but a DOCX export carries every embedded picture
-downsampled to 2048px **in document order**, which is what matches each
+- A **white sheet is laid on the colour of the page**, and only a white one.
+  The sheets run from about 244 to 255 and are not neutral, so a flat multiply
+  leaves a faint box around each. Its own sheet is measured, as the commonest
+  pale tone in the whole picture, and sent to `--paper`. A render with a pale
+  sky is not a sheet: below 240 nothing is touched.
+- Some of her sheets are CMYK. They are brought to sRGB through their own
+  profile, or the greens come out grey.
+- What is cut out keeps its transparency, and the empty margin around it is
+  left off, so that it is as large as it looks.
+- A drawing made smaller is sharpened very slightly, because the browser fits
+  it to the screen once more and that costs a line some of its black.
+
+In `originals.json`, `google-docs/` marks the few whose own file could not be
+had: some are over the ten megabytes the connection to Drive allows. They are
+as good as the copy in her document and no better. Put the real file in and run
+it again: `distributary-06`, `tilt-03`, `tilt-04`, `harvest-hub-06`, `nha-06`,
+`nha-08`, `nha-09`. `tilt-02` is her sharp drawing of September with the
+colours she gave it since.
+
+`assets/parse_docx.py` is how the captions got here: a DOCX export carries
+every embedded picture **in document order**, which is what matches each
 caption to the picture it belongs to.
 
 ## Why the pictures are there before the thumb is
@@ -155,8 +164,9 @@ They were not, at first. The markup offered two sizes of each picture and
 never said how wide the picture is *drawn*, and a browser that is not told
 assumes the whole width of the screen. A phone was fetching the 1000px cover
 for a square of 113, seven times over. That line is `sizes`: it lives at the
-top of `picture()` in `build-site.py` as `COVER`, `PLATE` and `PAIR`, and if
-the grid or the page width ever changes, those three change with it.
+top of `build-site.py` as `COVER` and `PLATE` (a pair works out its own in
+`level()`), and if the grid or the page width ever changes, they change with
+it.
 
 The rest is order:
 
@@ -170,15 +180,15 @@ The rest is order:
 - Every picture carries itself at 32 pixels, out of focus, inside the html.
   Its place is never blank, even on a bad line.
 - A film is fetched only when it is nearly in view, and after its own still.
-  Phones get the `-sm` one, made with
+  It is 2560 pixels wide for a laptop and 1088 for a phone (`-sm`), one for
+  each point of the screen.
+- On the home page the pictures the window opens on come first, and the field
+  shows as soon as they are here; the others land while it is already moving.
 
-      ffmpeg -i assets/video/X.mp4 -vf scale=1088:680:flags=lanczos \
-        -c:v libx264 -preset veryslow -crf 25 -pix_fmt yuv420p -an \
-        -movflags +faststart assets/video/X-sm.mp4
-
-Measured in Safari's engine at phone size, on a slow 2.5 Mbit/s line: the
-index went from 4.6 seconds to 0.7 for all seven covers, and the average wait
-for a picture, over all the pages, from 1.4 seconds to 0.02.
+Measured at phone size: at 12 Mbit/s the field is ready before the signature
+has gone, the index is complete in 0.4 seconds and a project opened cold shows
+its first picture in 0.7; at 2.5 Mbit/s, 1.3 and 3 seconds. Coming from the
+index that first picture is already here.
 
 ## Colour
 
@@ -241,43 +251,56 @@ that can be read: it fills the height of the screen and is never less than
 about twice what it was. The point under the finger stays under the finger, a
 finger or the mouse moves it, and a tap, the cross or Escape puts it back.
 
+It asks for the file that has a point for every point of the screen at that
+size: often a larger one than the page itself ever uses (`data-near`, up to
+eight thousand pixels for the longest drawings).
+
 A film made from one of her drawings (`house-in-common-07`) opens that drawing
 in the same way: the still and the film carry the same name, and `film()` in
 `assets/build-site.py` writes down where the drawing is.
 
 ## How the field moves
 
-`assets/js/gallery.js`. The plates lie on one endless sheet: each one lives
+`assets/js/gallery.js`. Prints on a table, one over the other. Each plate lives
 inside a tile larger than the window, and every frame its position is folded
-back into that tile, so the sheet seams up beyond the edge of the screen.
+back into that tile, so the field seams up beyond the edge of the screen.
 
-It is laid out in columns with the same gap everywhere, so no plate ever
-covers another, and every plate takes the same area whatever its shape. They
-are dealt like a chessboard, photographs and renders on one colour and line
-drawings on the other: which one lands where is new at every visit, that the
-page is balanced is not.
+There are three depths. The drawings that are whole sheets of paper lie at the
+bottom, since they would hide what is under them, with some of the other
+drawings; the models and the renders lie on top. The nearer ones go a little
+faster and are a little larger, so the pictures pass slowly over one another.
+Within a depth none touches another.
 
-The sheet travels by itself, a little faster on a laptop than on a phone, in a
+Which picture is where is new at every visit. A hundred throws or so are made
+before the signature starts, each is looked at as it will be over the next
+minute and a half, and the best is kept (`worth()`): some pictures over others,
+none buried, no large hole in the window, no drawing over another drawing,
+because lines on lines cannot be read.
+
+The field travels by itself, a little faster on a laptop than on a phone, in a
 direction drawn at every visit, and keeps bending slightly one way and the
-other. A hand can take hold of it whenever it likes; when it lets go the sheet
-runs on, and keeps the way it was sent.
+other. A hand can take hold of it whenever it likes: the picture under the hand
+stays under it, whatever its depth. When it lets go the field runs on, and
+keeps the way it was sent.
 
 The numbers to turn are in `TUNE`, at the top:
 
     size      a plate's side: so many px plus a share of the window
     range     the least and the most that can be
     phone     on a phone, a share of the screen's width instead
-    air       the space around a plate, against its side
+    depth     how fast each depth goes, against the nearest
+    near      and how large it is
+    full      how much of the table they would cover laid out: phone, laptop
     speed     px a second when nobody is touching, plus a share of the window
     turn      how fast it may wander off its line
     glide     seconds a push takes to die down
     grain     source pixels per css pixel, at least
 
-Want it busier? Lower `air`. Want more empty space? Raise it.
+Want it busier, with more on top of one another? Raise `full`. Want more empty
+space? Lower it.
 
-`w` and `h` in `plates.js` are the real pixel dimensions of the file, and
-they are not decoration: a plate is never shown wider than `w / TUNE.grain`,
-so a small original sits smaller rather than being blown up soft.
+A plate is never shown wider than its largest file / `TUNE.grain`, so a small
+original sits smaller rather than being blown up soft.
 
 A plate may name a `project` and a `year`; it does not have to. The welcome
 plates carry a title only, and the caption and the full view both work either
@@ -297,8 +320,9 @@ it was doing.
 
 ## What responds to what
 
-Drag it, and it stays under the hand point for point. Two fingers on a
-trackpad, a wheel, the arrow keys. Click or tap a plate to open it full size;
+Drag it, and what is held stays under the hand point for point. Two fingers on
+a trackpad, a wheel, the arrow keys. Click or tap a plate to open it full size:
+where a cut-out is empty, it is the one beneath that opens;
 Escape, the cross, or a click outside closes it. A pointer that is only passing
 over does nothing at all: nothing moves towards it, nothing fades.
 

@@ -1,14 +1,15 @@
 /* =========================================================================
    The field.
 
-   The plates lie on one endless sheet, each in a place of its own with the
-   same air around it: none ever covers another, and a photograph always has
-   drawings for neighbours. Every frame each plate's position is folded back
-   into a tile larger than the window, so the sheet seams up beyond the edge
-   of the screen and has no beginning and no end.
+   Prints on a table, one over the other. There are three depths: drawings lie
+   underneath, models and renders on top, and the nearer ones go a little
+   faster, so the pictures pass slowly over one another. Within one depth none
+   touches another. Every frame each plate's position is folded back into a
+   tile larger than the window, so the field seams up beyond the edge of the
+   screen and has no beginning and no end.
 
    It travels by itself, slowly, in a direction drawn afresh at every visit.
-   A hand can take hold of it at any moment, and when it lets go the sheet
+   A hand can take hold of it at any moment, and when it lets go the field
    carries on from there. A pointer that is only passing over changes nothing.
    ========================================================================= */
 
@@ -27,8 +28,10 @@
   const TUNE = {
     size:  [120, 0.112],   /* a plate's side: so many px, plus this much of the window */
     range: [230, 400],     /* and never outside these                                  */
-    phone: 0.56,           /* on a phone, this much of the screen's width              */
-    air:   0.44,           /* the space around a plate, against its side               */
+    phone: 0.55,           /* on a phone, this much of the screen's width              */
+    depth: [0.78, 0.89, 1],    /* how fast each depth goes, against the nearest        */
+    near:  [0.92, 0.96, 1.06], /* and how large                                        */
+    full:  [0.66, 0.58],   /* how much of the table they would cover laid out: phone, laptop */
     speed: [14, 0.008],    /* px a second when nobody is touching: 17 on a phone, 24 on a laptop */
     turn:  0.08,           /* how fast it may wander off its line, radians a second    */
     glide: 0.45,           /* seconds a push takes to die down                         */
@@ -37,15 +40,17 @@
 
   /* ---------------------------------------------------------- the field */
 
-  const plates  = [];
-  const columns = [];
+  const plates = [];
   let bars = document.querySelector('meta[name="theme-color"]');
   let tileW = 0, tileH = 0;
   let speed = 0;
 
-  /* Every plate covers the same area whatever its shape, so none shouts over
-     the others: a long section comes out wide and low, a tower narrow and
-     tall. Not every file has the same resolution, and none is shown wider
+  const last  = (list) => list[list.length - 1];
+  const solid = (it) => it.kind === "photo" || it.title === "render";
+
+  /* Every plate covers about the same area whatever its shape, so none shouts
+     over the others: a long section comes out wide and low, a tower narrow
+     and tall. Not every file has the same resolution, and none is shown wider
      than its own pixels can carry. */
   function layout() {
     const vw = window.innerWidth;
@@ -54,45 +59,34 @@
       ? vw * TUNE.phone
       : Math.min(TUNE.range[1],
                  Math.max(TUNE.range[0], TUNE.size[0] + vw * TUNE.size[1]));
-    const air = side * TUNE.air;
 
     speed = reduced ? 0 : TUNE.speed[0] + vw * TUNE.speed[1];
 
-    let maxW = 0, maxH = 0;
+    let maxW = 0, maxH = 0, area = 0;
 
     for (const p of plates) {
       const shape = p.item.w / p.item.h;
-      p.w = Math.min(side * Math.sqrt(shape), p.item.w / TUNE.grain);
+      p.w = Math.min(side * TUNE.near[p.depth] * Math.sqrt(shape),
+                     (last(p.item.light) || p.item.w) / TUNE.grain);
       p.h = p.w / shape;
       p.el.style.width = p.w + "px";
       p.img.sizes = p.light.sizes = Math.ceil(p.w) + "px";
       maxW = Math.max(maxW, p.w);
       maxH = Math.max(maxH, p.h);
+      area += p.w * p.h;
     }
 
-    /* Columns of plates, one under the other with the same gap between. The
-       tile has to clear the window by a whole plate on both axes, which is
-       what keeps the seam off the screen: on a very wide or very tall one
-       the gaps open up until it does. */
-    const wide = columns.map((c) => Math.max(...c.map((p) => p.w)));
-    const high = columns.map((c) => c.reduce((n, p) => n + p.h, 0));
-    const gapX = Math.max(air, (vw + maxW + 40 - wide.reduce((n, w) => n + w, 0)) /
-                               columns.length);
+    /* A tile shaped like the window, as large as the pictures ask for. It has
+       to clear the window by a whole plate on both axes, which is what keeps
+       the seam off the screen. */
+    const room = area / TUNE.full[vw < 760 ? 0 : 1];
+    tileW = Math.max(vw + maxW + 40, Math.sqrt(room * vw / vh));
+    tileH = Math.max(vh + maxH + 40, room / tileW);
 
-    tileW = 0;
-    tileH = Math.max(vh + maxH + 40,
-                     ...columns.map((c, i) => high[i] + c.length * air));
-
-    columns.forEach((c, i) => {
-      const gapY = (tileH - high[i]) / c.length;
-      let y = c.start * tileH;
-      for (const p of c) {
-        p.bx = tileW + (wide[i] - p.w) * p.slip;
-        p.by = y;
-        y += p.h + gapY;
-      }
-      tileW += wide[i] + gapX;
-    });
+    for (const p of plates) {
+      p.bx = p.nx * tileW;
+      p.by = p.ny * tileH;
+    }
   }
 
   function shuffled(list) {
@@ -104,28 +98,26 @@
     return out;
   }
 
-  /* Dealt like a chessboard: photographs and renders on one colour, line
-     drawings on the other. Which one lands where is new at every visit; that
-     the page is balanced is not left to chance. */
+  /* Three heaps, from the bottom up: the drawings that are whole sheets of
+     paper, which would hide what is under them, and a few of the others; the
+     rest of the drawings and some models; the models and the renders. Which
+     one ends where is new at every visit. */
   function dealt() {
-    const solid = (it) => it.kind === "photo" || it.title === "render";
-    const heaps = [shuffled(window.PLATES.filter(solid)),
-                   shuffled(window.PLATES.filter((it) => !solid(it)))];
-    const n = window.PLATES.length;
-    const cols = Math.max(3, Math.round(Math.sqrt(n)));
-    const out = Array.from({ length: cols }, () => []);
-
-    for (let i = 0; i < n; i++) {
-      const c = i % cols, r = Math.floor(i / cols), want = (c + r) % 2;
-      out[c].push((heaps[want].length ? heaps[want] : heaps[1 - want]).pop());
-    }
-    return out;
+    const whole = (it) => /\.jpe?g$/.test(it.src);
+    const lines = shuffled(window.PLATES.filter((it) => !solid(it) && !whole(it)));
+    const sheets = window.PLATES.filter((it) => !solid(it) && whole(it));
+    const things = shuffled(window.PLATES.filter(solid));
+    const third = Math.round(window.PLATES.length / 3);
+    const under = shuffled(sheets.concat(
+      lines.splice(0, Math.max(0, third - sheets.length))));
+    const over = things.splice(0, third);
+    return [under, shuffled(lines.concat(things)), over];
   }
 
   function build() {
     const frag = document.createDocumentFragment();
 
-    const place = (item) => {
+    const place = (item, depth) => {
       const el = document.createElement("button");
       el.className = "plate";
       el.type = "button";
@@ -147,7 +139,6 @@
       img.width = item.w;
       img.height = item.h;
       img.decoding = "async";
-      img.fetchPriority = "low";   /* never ahead of the stylesheet or the intro */
       img.draggable = false;
 
       /* The same picture as AVIF, at the widths it exists in: half the
@@ -164,17 +155,11 @@
       el.appendChild(pic);
       frag.appendChild(el);
 
-      const p = { el, img, light, item, slip: Math.random(),
-                  w: 0, h: 0, bx: 0, by: 0 };
-      plates.push(p);
-      return p;
+      plates.push({ el, img, light, item, depth,
+                    nx: 0, ny: 0, w: 0, h: 0, bx: 0, by: 0 });
     };
 
-    dealt().forEach((heap) => {
-      const column = heap.map(place);
-      column.start = Math.random();
-      columns.push(column);
-    });
+    dealt().forEach((heap, depth) => heap.forEach((item) => place(item, depth)));
 
     stage.appendChild(frag);
   }
@@ -190,24 +175,113 @@
     goX: 0, goY: 0,                              /* still to go: wheel, arrows */
     rest: 0,                                     /* no drift until then        */
     held: false, hand: 0, moved: 0, pressed: null, trail: [],
+    grip: 1,                                     /* the pace of what is held   */
     last: 0
   };
 
   /* The seam is pushed out by a whole plate: by the time one jumps, it is
-     already fully past the left edge, so the sheet never visibly stitches. */
+     already fully past the left edge, so the field never visibly stitches. */
   function wrap(v, size, span) {
     const m = (v + span) % size;
     return (m < 0 ? m + size : m) - span;
   }
 
-  /* somewhere new every time, but always with a photograph near the middle */
+  /* where a plate is, when the nearest ones have come as far as this */
+  const at = (p, x, y) => [wrap(p.bx + x * TUNE.depth[p.depth], tileW, p.w),
+                           wrap(p.by + y * TUNE.depth[p.depth], tileH, p.h)];
+
+  /* Thrown on the table: within a depth spread evenly, one depth against the
+     others by chance. Points that keep their distance from one another on a
+     sheet without edges are a known sequence; it only needs a start. */
+  function scatter() {
+    const seen = [0, 0, 0];
+    const from = seen.map(() => [Math.random(), Math.random(), Math.random() < 0.5]);
+    for (const p of plates) {
+      const n = seen[p.depth]++, [x, y, flip] = from[p.depth];
+      const u = (n * 0.7548777 + (Math.random() - 0.5) * 0.08) % 1;
+      const v = (n * 0.5698403 + (Math.random() - 0.5) * 0.08) % 1;
+      p.nx = (x + (flip ? 1 - u : u) + 2) % 1;
+      p.ny = (y + v + 2) % 1;
+      p.bx = p.nx * tileW;
+      p.by = p.ny * tileH;
+    }
+  }
+
+  /* How a throw looks, now and over the next minute and a half: some pictures
+     over others, none buried, no great hole in the window; and lines on lines
+     are hard to read, so what lies over a drawing had better be a thing. */
+  function worth(heading) {
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const small = vw < 760;
+    let score = 0;
+    for (const t of reduced ? [0] : [0, 12, 28, 45, 65, 90]) {
+      const box = plates.map((p) => {
+        const [x, y] = at(p, s.x + Math.cos(heading) * speed * t,
+                             s.y + Math.sin(heading) * speed * t);
+        return [x, y, x + p.w, y + p.h];
+      });
+      const weight = t ? 1 : 2;
+      const cover = plates.map(() => 0);
+      let pairs = 0;
+      for (let i = 0; i < plates.length; i++) {
+        const a = box[i];
+        const inside = Math.max(0, Math.min(a[2], vw) - Math.max(a[0], 0)) *
+                       Math.max(0, Math.min(a[3], vh) - Math.max(a[1], 0));
+        if (inside < plates[i].w * plates[i].h * 0.3) continue;
+        for (let j = i + 1; j < plates.length; j++) {
+          const b = box[j];
+          const w = Math.min(a[2], b[2]) - Math.max(a[0], b[0]);
+          const h = Math.min(a[3], b[3]) - Math.max(a[1], b[1]);
+          if (w <= 0 || h <= 0) continue;
+          const part = w * h / Math.min(plates[i].w * plates[i].h,
+                                        plates[j].w * plates[j].h);
+          if (plates[i].depth === plates[j].depth) { score -= part * 30 * weight; continue; }
+          cover[i] += part;
+          if (!solid(plates[j].item)) score -= part * 7 * weight;
+          else if (part > 0.05 && part < 0.36) pairs++;
+        }
+      }
+      score += Math.min(pairs, small ? 2 : 4) * 1.3 * weight;
+      for (const c of cover) if (c > 0.38) score -= (c - 0.38) * 9 * weight;
+      /* the window in squares: how many have nothing in them */
+      const nx = small ? 4 : 8, ny = small ? 7 : 5;
+      let empty = 0;
+      for (let gx = 0; gx < nx; gx++) for (let gy = 0; gy < ny; gy++) {
+        const x = (gx + 0.5) * vw / nx, y = (gy + 0.5) * vh / ny;
+        if (!box.some((b) => x > b[0] && x < b[2] && y > b[1] && y < b[3])) empty++;
+      }
+      empty /= nx * ny;
+      score -= (Math.max(0, empty - 0.55) * 26 + Math.max(0, 0.3 - empty) * 16) * weight;
+    }
+    return score;
+  }
+
+  /* A hundred throws or so, and the best of them is kept: chance decides what
+     is where, not whether it is any good. */
   function begin() {
-    const some = plates.filter((p) => p.item.kind === "photo" ||
-                                      p.item.title === "render");
-    const p = some[Math.floor(Math.random() * some.length)] || plates[0];
-    const near = (size) => size * (0.38 + Math.random() * 0.24);
-    s.x = near(window.innerWidth)  - p.bx - p.w / 2;
-    s.y = near(window.innerHeight) - p.by - p.h / 2;
+    const near = (size) => size * (0.36 + Math.random() * 0.28);
+    let best = null;
+    for (let i = 0; i < 140; i++) {
+      scatter();
+      const some = plates.filter((p) => p.depth && solid(p.item));
+      const p = some[Math.floor(Math.random() * some.length)] || plates[0];
+      const f = TUNE.depth[p.depth];
+      s.x = (near(window.innerWidth)  - p.bx - p.w / 2) / f;
+      s.y = (near(window.innerHeight) - p.by - p.h / 2) / f;
+      const heading = Math.random() * Math.PI * 2;
+      const score = worth(heading);
+      if (!best || score > best.score) {
+        best = { score, heading, x: s.x, y: s.y, spots: plates.map((q) => [q.nx, q.ny]) };
+      }
+    }
+    plates.forEach((p, i) => {
+      [p.nx, p.ny] = best.spots[i];
+      p.bx = p.nx * tileW;
+      p.by = p.ny * tileH;
+    });
+    s.x = best.x;
+    s.y = best.y;
+    s.heading = best.heading;
   }
 
   function frame(now) {
@@ -270,8 +344,7 @@
 
   function draw() {
     for (const p of plates) {
-      const x = wrap(p.bx + s.x, tileW, p.w);
-      const y = wrap(p.by + s.y, tileH, p.h);
+      const [x, y] = at(p, s.x, s.y);
       p.el.style.transform =
         `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
     }
@@ -279,14 +352,51 @@
 
   /* ------------------------------------------------------------ controls */
 
-  /* The sheet stays under the hand that holds it, point for point. */
+  /* Which picture is really under a point. A cut-out has a frame larger than
+     what can be seen of it, and through an empty corner it is the one beneath
+     that was meant. */
+  function under(x, y) {
+    const stack = document.elementsFromPoint(x, y)
+      .map((el) => el.closest(".plate"))
+      .filter((el, i, all) => el && all.indexOf(el) === i);
+    return stack.find((el) => seen(plates[+el.dataset.plate], x, y)) ||
+           stack[0] || null;
+  }
+
+  function seen(p, x, y) {
+    if (/\.jpe?g$/.test(p.item.src)) return true;            /* a whole sheet */
+    const n = 56;
+    if (!p.mask) {
+      const c = document.createElement("canvas");
+      c.width = c.height = n;
+      const g = c.getContext("2d", { willReadFrequently: true });
+      if (!g || !p.img.naturalWidth) return true;
+      try {
+        g.drawImage(p.img, 0, 0, n, n);
+        p.mask = g.getImageData(0, 0, n, n).data;
+      } catch (_) { return true; }                          /* opened from disk */
+    }
+    const r = p.el.getBoundingClientRect();
+    const i = Math.floor((x - r.left) / r.width * n);
+    const j = Math.floor((y - r.top) / r.height * n);
+    for (let b = j - 1; b <= j + 1; b++) {
+      for (let a = i - 1; a <= i + 1; a++) {
+        if (a >= 0 && b >= 0 && a < n && b < n &&
+            p.mask[(b * n + a) * 4 + 3] > 24) return true;
+      }
+    }
+    return false;
+  }
+
+  /* The picture that is held stays under the hand, point for point, whatever
+     its depth; the others follow each at its own pace. */
   stage.addEventListener("pointermove", (e) => {
     if (!s.held || e.pointerId !== s.hand) return;      /* one hand at a time */
     const was = s.trail[s.trail.length - 1];
     const dx = e.clientX - was.x;
     const dy = e.clientY - was.y;
-    s.x += dx;
-    s.y += dy;
+    s.x += dx / s.grip;
+    s.y += dy / s.grip;
     s.moved += Math.abs(dx) + Math.abs(dy);
     s.trail.push({ x: e.clientX, y: e.clientY, t: e.timeStamp });
     while (s.trail.length > 2 && e.timeStamp - s.trail[0].t > 100) s.trail.shift();
@@ -301,7 +411,8 @@
     s.trail = [{ x: e.clientX, y: e.clientY, t: e.timeStamp }];
     /* Pointer capture delivers the click to the stage rather than to the
        plate, so the pressed plate has to be remembered here. */
-    s.pressed = e.target.closest(".plate");
+    s.pressed = under(e.clientX, e.clientY);
+    s.grip = s.pressed ? TUNE.depth[plates[+s.pressed.dataset.plate].depth] : 1;
     stage.classList.add("is-dragging");
     stage.setPointerCapture(e.pointerId);
     if (stage.contains(document.activeElement)) document.activeElement.blur();
@@ -320,8 +431,8 @@
     const a = s.trail[0], b = s.trail[s.trail.length - 1];
     if (s.moved < 7 || b.t - a.t < 8 || e.timeStamp - b.t > 80) return;
     const cap = (v) => Math.max(-2600, Math.min(2600, v));
-    s.vx = cap((b.x - a.x) / (b.t - a.t) * 1000);
-    s.vy = cap((b.y - a.y) / (b.t - a.t) * 1000);
+    s.vx = cap((b.x - a.x) / (b.t - a.t) * 1000 / s.grip);
+    s.vy = cap((b.y - a.y) / (b.t - a.t) * 1000 / s.grip);
     if (Math.hypot(s.vx, s.vy) > 60) steer(s.vx, s.vy);
   }
 
@@ -384,12 +495,13 @@
     /* at full size, as AVIF if that is what this browser has been taking */
     const here = p.el.querySelector("img").currentSrc;
     lensImg.src = /\.avif$/.test(here)
-      ? here.replace(/-\d+\.avif$/, `-${p.item.w}.avif`) : p.item.src;
+      ? here.replace(/-\d+\.avif$/, `-${last(p.item.light)}.avif`) : p.item.src;
     lensImg.alt = label(p.item);
     /* the same courtesy in full view: never shown wider than it really is.
        As a custom property, so the stylesheet can still cap it to the
        viewport — an inline max-width would win and overflow a phone. */
-    lensImg.style.setProperty("--natural", Math.min(p.item.w, 1200) + "px");
+    lensImg.style.setProperty("--natural",
+      Math.min(last(p.item.light) || p.item.w, 1400) + "px");
     lensImg.dataset.kind = p.item.kind;
     lensCap.innerHTML = caption(p.item);
     lens.classList.add("is-open");
@@ -412,8 +524,9 @@
     if (!el || s.held || !el.matches(":focus-visible")) return;
     const p = plates[+el.dataset.plate];
     stage.scrollTo(0, 0);         /* the browser had its own idea of how */
-    s.goX = window.innerWidth  / 2 - p.w / 2 - wrap(p.bx + s.x, tileW, p.w);
-    s.goY = window.innerHeight / 2 - p.h / 2 - wrap(p.by + s.y, tileH, p.h);
+    const [x, y] = at(p, s.x, s.y);
+    s.goX = (window.innerWidth  / 2 - p.w / 2 - x) / TUNE.depth[p.depth];
+    s.goY = (window.innerHeight / 2 - p.h / 2 - y) / TUNE.depth[p.depth];
     s.rest = Infinity;
     readout.innerHTML = caption(p.item);
     readout.classList.add("is-on");
@@ -457,32 +570,54 @@
      waiting for them first is what left the screen brown for seconds. So
      neither: the writing starts at once on an idle page, and the plates are
      asked for only once the pen has finished the last letter. The holding,
-     erasing and fading that follow cover the wait. */
-  const imgs = [...stage.querySelectorAll("img")];
-  let left = imgs.length;
+     erasing and fading that follow cover the wait.
+
+     First those the window will open on, and the field shows as soon as they
+     are here; the others follow while it is already moving, the nearest
+     first, and each comes up softly when it lands. */
   let fetching = false;
   let shown = false;
 
-  function reveal() {
-    if (shown) return;
-    shown = true;
-    stage.classList.add("is-ready");
-    document.dispatchEvent(new Event("field:ready"));   /* see ahead.js */
+  function away(p) {
+    const [x, y] = at(p, s.x, s.y);
+    return Math.max(-x - p.w, x - window.innerWidth, -y - p.h, y - window.innerHeight, 0);
+  }
+
+  function fetchPlate(p, then) {
+    const once = () => { p.el.classList.add("is-here"); then(); };
+    p.img.addEventListener("load", once, { once: true });
+    p.img.addEventListener("error", once, { once: true });
+    if (p.light.dataset.srcset) p.light.srcset = p.light.dataset.srcset;
+    p.img.srcset = p.img.dataset.srcset;
+    p.img.src = p.img.dataset.src;
   }
 
   function fetchPlates() {
     if (fetching) return;
     fetching = true;
+    const line = plates.slice().sort((a, b) => away(a) - away(b));
+    const first = line.filter((p) => away(p) < 60);
+    const rest = line.slice(first.length);
+    let left = first.length;
+
+    function reveal() {
+      if (shown) return;
+      shown = true;
+      stage.classList.add("is-ready");
+      let going = 0;
+      (function next() {
+        while (going < 3 && rest.length) {
+          going++;
+          fetchPlate(rest.shift(), () => { going--; next(); });
+        }
+        if (!going && !rest.length) {
+          document.dispatchEvent(new Event("field:ready"));   /* see ahead.js */
+        }
+      })();
+    }
+
     if (!left) return reveal();
-    imgs.forEach((img) => {
-      const tick = () => { if (--left <= 0) reveal(); };
-      img.addEventListener("load", tick, { once: true });
-      img.addEventListener("error", tick, { once: true });
-      const light = img.previousElementSibling;
-      if (light.dataset.srcset) light.srcset = light.dataset.srcset;
-      img.srcset = img.dataset.srcset;
-      img.src = img.dataset.src;
-    });
+    first.forEach((p) => fetchPlate(p, () => { if (--left <= 0) reveal(); }));
     /* however slow the line, the field does not stay invisible forever */
     setTimeout(reveal, 8000);
   }

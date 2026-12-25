@@ -1,0 +1,443 @@
+{
+ "distributary-01": {
+  "file": "google-docs/distributary-01.jpg",
+  "kind": "photo"
+ },
+ "distributary-02": {
+  "file": "distributary/SITE PLAN-01.jpg",
+  "kind": "draw"
+ },
+ "distributary-03": {
+  "file": "distributary/LONGITUDINAL SITE SECTION-01.jpg",
+  "kind": "draw"
+ },
+ "distributary-04": {
+  "file": "google-docs/distributary-04.jpg",
+  "kind": "photo"
+ },
+ "distributary-05": {
+  "file": "distributary/ENLARGED GROUND FLOOR.jpg",
+  "kind": "draw"
+ },
+ "distributary-06": {
+  "file": "google-docs/distributary-06.jpg",
+  "kind": "draw"
+ },
+ "distributary-07": {
+  "file": "distributary/RENDER THREE FINAL.jpg",
+  "kind": "photo"
+ },
+ "distributary-08": {
+  "file": "distributary/RENDER FOUR FINAL.jpg",
+  "kind": "photo"
+ },
+ "distributary-09": {
+  "file": "distributary/model picture.png",
+  "kind": "photo"
+ },
+ "house-in-common-01": {
+  "file": "house-in-common/render.jpg",
+  "kind": "photo"
+ },
+ "house-in-common-02": {
+  "file": "house-in-common/EXPLO AXO DIAGRAM-01.jpg",
+  "kind": "draw"
+ },
+ "house-in-common-03": {
+  "file": "house-in-common/ground level plan.jpg",
+  "kind": "draw"
+ },
+ "house-in-common-04": {
+  "file": "house-in-common/SECOND LEVEL PLAN.jpg",
+  "kind": "draw"
+ },
+ "house-in-common-05": {
+  "file": "google-docs/house-in-common-05.jpg",
+  "kind": "photo"
+ },
+ "house-in-common-06": {
+  "file": "house-in-common/FINAL LONG SECTION-01.jpg",
+  "kind": "draw"
+ },
+ "house-in-common-07": {
+  "file": "house-in-common/THERMAL HIERARCHY.png",
+  "kind": "draw",
+  "box": [
+   0,
+   -24,
+   2970,
+   1791
+  ]
+ },
+ "tilt-01": {
+  "file": "tilt/model pic.jpg",
+  "kind": "photo"
+ },
+ "tilt-02": {
+  "file": "google-docs/tilt-02-roof-plan.png",
+  "kind": "draw"
+ },
+ "tilt-03": {
+  "file": "google-docs/tilt-03.jpg",
+  "kind": "draw"
+ },
+ "tilt-04": {
+  "file": "google-docs/tilt-04.png",
+  "kind": "draw"
+ },
+ "tilt-05": {
+  "file": "tilt/LONG SECTION 36X14-01.jpg",
+  "kind": "draw"
+ },
+ "tilt-06": {
+  "file": "tilt/UPDATED SHORT SECTION+STRUCTURE DIAGRAM 36X14-01.jpg",
+  "kind": "draw"
+ },
+ "tilt-07": {
+  "file": "tilt/model pic 2.jpg",
+  "kind": "photo"
+ },
+ "tilt-08": {
+  "file": "tilt/PERSPECTIVE ELEVATION-01.jpg",
+  "kind": "draw"
+ },
+ "topo-on-topo-01": {
+  "file": "topo-on-topo/ROOF PLAN 24x24-01.jpg",
+  "kind": "draw"
+ },
+ "topo-on-topo-02": {
+  "file": "topo-on-topo/GROUND FLOOR 24x24-01.jpg",
+  "kind": "draw"
+ },
+ "topo-on-topo-03": {
+  "file": "topo-on-topo/program density.jpg",
+  "kind": "draw"
+ },
+ "topo-on-topo-04": {
+  "file": "topo-on-topo/topography.jpg",
+  "kind": "draw"
+ },
+ "topo-on-topo-06": {
+  "file": "topo-on-topo/SECTION A A 24x12-01.jpg",
+  "kind": "draw"
+ },
+ "topo-on-topo-07": {
+  "file": "topo-on-topo/SECTION B B 24x12-01.jpg",
+  "kind": "draw"
+ },
+ "topo-on-topo-model": {
+  "file": "topo-on-topo/modelpic v2.jpg",
+  "kind": "photo",
+  "box": [
+   0,
+   1109,
+   3024,
+   1890
+  ]
+ },
+ "harvest-hub-01": {
+  "file": "harvest-hub/draftttt_Page_02.JPG",
+  "kind": "draw",
+  "sheet": "scan"
+ },
+ "harvest-hub-02": {
+  "file": "harvest-hub/draftttt_Page_07.JPG",
+  "kind": "draw",
+  "sheet": "scan"
+ },
+ "harvest-hub-03": {
+  "file": "harvest-hub/draftttt_Page_04.jpg",
+  "kind": "draw",
+  "sheet": "scan"
+ },
+ "harvest-hub-04": {
+  "file": "harvest-hub/DSC09916.JPG",
+  "kind": "photo"
+ },
+ "harvest-hub-05": {
+  "file": "harvest-hub/LONG_SECT_CUT.JPG",
+  "kind": "draw"
+ },
+ "harvest-hub-06": {
+  "file": "google-docs/harvest-hub-06.jpg",
+  "kind": "draw"
+ },
+ "harvest-hub-07": {
+  "file": "harvest-hub/DSC09907.JPG",
+  "kind": "photo"
+ },
+ "nha-01": {
+  "file": "nha/protagonists - Copy (2).jpg",
+  "kind": "draw"
+ },
+ "nha-02": {
+  "file": "nha/protagonists.jpg",
+  "kind": "draw"
+ },
+ "nha-03": {
+  "file": "nha/protagonists - Copy.jpg",
+  "kind": "draw"
+ },
+ "nha-04": {
+  "file": "nha/ASSEMBLY SHEET-01.png",
+  "kind": "draw"
+ },
+ "nha-05": {
+  "file": "nha/COLLAGE.png",
+  "kind": "photo"
+ },
+ "nha-06": {
+  "file": "welcome/Screenshot 2026-12-20 095615.png",
+  "kind": "draw"
+ },
+ "nha-07": {
+  "file": "nha/PERSPECTIVE SECTION CUT-01.png",
+  "kind": "draw"
+ },
+ "nha-08": {
+  "file": "welcome/drawing 1.png",
+  "kind": "draw"
+ },
+ "nha-09": {
+  "file": "google-docs/nha-09-four-views.png",
+  "kind": "draw"
+ },
+ "bloom-render-levels": {
+  "file": "bloom-on-spring/Anna1.png",
+  "kind": "photo"
+ },
+ "bloom-on-spring-01": {
+  "file": "bloom-on-spring/Screenshot 2026-12-20 191023.png",
+  "kind": "draw"
+ },
+ "bloom-render-garden": {
+  "file": "bloom-on-spring/AnnaTouchup3.png",
+  "kind": "photo"
+ },
+ "bloom-model-roof": {
+  "file": "bloom-on-spring/photoshopmodel5.png",
+  "kind": "photo",
+  "box": [
+   0,
+   391,
+   3600,
+   2268
+  ]
+ },
+ "bloom-model-hands": {
+  "file": "bloom-on-spring/photoshopmodel.png",
+  "kind": "photo",
+  "box": [
+   0,
+   284,
+   3600,
+   2081
+  ]
+ },
+ "bloom-model-plan": {
+  "file": "bloom-on-spring/photoshopmodel3.png",
+  "kind": "photo",
+  "box": [
+   156,
+   210,
+   3444,
+   2188
+  ]
+ },
+ "bloom-plan-1": {
+  "file": "bloom-on-spring/plan 1.jpg",
+  "kind": "draw"
+ },
+ "bloom-plan-2": {
+  "file": "bloom-on-spring/plan 2.jpg",
+  "kind": "draw"
+ },
+ "bloom-plan-3": {
+  "file": "bloom-on-spring/plan 3.jpg",
+  "kind": "draw"
+ },
+ "bloom-section-long": {
+  "file": "bloom-on-spring/BOS Final Long (1).jpg",
+  "kind": "draw",
+  "box": [
+   0,
+   1366,
+   7101,
+   3973
+  ]
+ },
+ "bloom-section-short": {
+  "file": "bloom-on-spring/BOS Final Short Sec.jpg",
+  "kind": "draw"
+ },
+ "bloom-exploded": {
+  "file": "bloom-on-spring/Final BoS Site Exploded.jpg",
+  "kind": "draw",
+  "sheet": [
+   255,
+   255,
+   255
+  ]
+ },
+ "bloom-sketch-2nd": {
+  "file": "bloom-on-spring/Untitled_Artwork 51 copy.png",
+  "kind": "draw",
+  "box": [
+   561,
+   204,
+   1581,
+   1337
+  ]
+ },
+ "bloom-sketch-mushrooms": {
+  "file": "bloom-on-spring/Untitled_Artwork 52 copy.png",
+  "kind": "draw",
+  "box": [
+   480,
+   115,
+   1053,
+   2470
+  ],
+  "fine": 66
+ },
+ "cover-distributary": {
+  "file": "distributary/cover.jpg",
+  "kind": "photo"
+ },
+ "cover-harvest-hub": {
+  "file": "harvest-hub/cover harvest hub.JPG",
+  "kind": "photo"
+ },
+ "cover-house-in-common": {
+  "file": "house-in-common/cover hic.jpg",
+  "kind": "photo"
+ },
+ "cover-nha": {
+  "file": "nha/COLLAGE.png",
+  "kind": "photo"
+ },
+ "cover-tilt": {
+  "file": "tilt/cover.jpg",
+  "kind": "photo"
+ },
+ "cover-topo-on-topo": {
+  "file": "topo-on-topo/cover topo on topo.jpg",
+  "kind": "photo"
+ },
+ "cover-bloom-on-spring": {
+  "file": "bloom-on-spring/Anna1.png",
+  "kind": "photo",
+  "box": [
+   360,
+   0,
+   2880,
+   2880
+  ]
+ },
+ "w-drawing-1": {
+  "file": "welcome/drawing 1.png",
+  "kind": "draw"
+ },
+ "w-drawing-2": {
+  "file": "welcome/drawing 2.png",
+  "kind": "draw"
+ },
+ "w-drawing-3": {
+  "file": "welcome/drawing 3.png",
+  "kind": "draw",
+  "box": [
+   91,
+   91,
+   1563,
+   1472
+  ]
+ },
+ "w-drawing-4": {
+  "file": "welcome/drawing 4.png",
+  "kind": "draw",
+  "box": [
+   65,
+   100,
+   1169,
+   994
+  ]
+ },
+ "w-drawing-5": {
+  "file": "welcome/drawing 5.png",
+  "kind": "draw",
+  "box": [
+   56,
+   58,
+   843,
+   1680
+  ]
+ },
+ "w-drawing-6": {
+  "file": "welcome/drawing 6.png",
+  "kind": "photo"
+ },
+ "w-drawing-7": {
+  "file": "welcome/drawing 7.png",
+  "kind": "photo"
+ },
+ "w-drawing-8": {
+  "file": "welcome/drawing 8.png",
+  "kind": "draw",
+  "box": [
+   325,
+   1410,
+   1390,
+   893
+  ]
+ },
+ "w-model-1": {
+  "file": "welcome/model pic 1.png",
+  "kind": "photo"
+ },
+ "w-model-2": {
+  "file": "welcome/model pic 2.png",
+  "kind": "photo"
+ },
+ "w-model-3": {
+  "file": "welcome/model pic 3.png",
+  "kind": "photo"
+ },
+ "w-model-4": {
+  "file": "welcome/model pic 4.png",
+  "kind": "photo"
+ },
+ "w-model-5": {
+  "file": "welcome/model pic 5.png",
+  "kind": "photo"
+ },
+ "w-model-6": {
+  "file": "welcome/model pic.png",
+  "kind": "photo",
+  "box": [
+   134,
+   137,
+   1171,
+   884
+  ]
+ },
+ "w-ricefields": {
+  "file": "welcome/ricefieldssketch.png",
+  "kind": "draw",
+  "box": [
+   341,
+   124,
+   1504,
+   629
+  ]
+ },
+ "w-simple-plan": {
+  "file": "welcome/simple plan 1.png",
+  "kind": "draw",
+  "box": [
+   862,
+   59,
+   5380,
+   5341
+  ]
+ }
+}

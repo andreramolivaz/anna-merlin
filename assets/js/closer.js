@@ -30,12 +30,22 @@
     return Math.round(Math.max(innerHeight * .8 * r, w * (innerWidth < 760 ? 2.1 : 1.7)));
   }
   function shown(img) { return img.poster || img.currentSrc; }
-  function largest(img) {
+  /* The file that has a pixel for every pixel of the screen at this width, and
+     none larger: a phone does not need what a laptop does. `data-near` is a
+     copy only this asks for, larger than any of those the page chooses from. */
+  function sharpest(img, w) {
     if (img.poster) return Array.prototype.some.call(document.images, function (i) {
       return /\.avif/.test(i.currentSrc);
     }) ? img.dataset.near : img.dataset.nearOld;
-    var s = img.previousElementSibling, list = (s && /\.avif/.test(img.currentSrc) ? s.srcset : img.srcset) || "";
-    return list.split(",").pop().trim().split(" ")[0] || img.currentSrc;
+    var s = img.previousElementSibling, light = /\.avif/.test(img.currentSrc);
+    var list = ((s && light ? s.srcset : img.srcset) || "").split(",").map(function (one) {
+      var p = one.trim().split(" ");
+      return { src: p[0], w: parseInt(p[1], 10) || 0 };
+    });
+    if (light && img.dataset.near) list.push({ src: img.dataset.near, w: 1e5 });
+    var want = w * (window.devicePixelRatio || 1) * .96;
+    var fit = list.filter(function (o) { return o.w >= want; })[0] || list[list.length - 1];
+    return (fit && fit.src) || img.currentSrc;
   }
   function open(img, x, y) {
     var r = img.getBoundingClientRect(), w = width(img);
@@ -46,7 +56,7 @@
     big.style.height = Math.round(w * r.height / r.width) + "px";
     var sharp = new Image();
     sharp.onload = function () { if (from === img) big.src = sharp.src; };
-    sharp.src = largest(img);
+    sharp.src = sharpest(img, w);
     box.classList.add("is-open");
     document.documentElement.style.overflow = "hidden";
     /* the point under the finger stays under the finger */
