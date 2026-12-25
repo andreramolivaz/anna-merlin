@@ -49,8 +49,22 @@ WhatsApp, LinkedIn and mail read a few `og:` lines in the head of a page and
 show the picture they name. The generator writes them (`card()` in
 `build-site.py`); `index.html` and `cv.html` carry theirs by hand. The pictures
 are in `assets/img/og/`, cut by `assets/make-cards.py`: one for the site, one
-for each page. They need whole addresses, so when the site gets its own
-domain change `SITE` in `build-site.py` and the same lines in those two pages.
+for each page. They need whole addresses: should the domain ever
+change, change `SITE` in `build-site.py`, the same lines in those two pages,
+`robots.txt` and `CNAME`.
+
+## The address
+
+`byannamerlin.com`, bought from Cloudflare on 25 December 2026; it renews
+itself every year. Two records there, `@` and `www`, both `CNAME` to
+`andreramolivaz.github.io`, both "DNS only": with Cloudflare's proxy on, GitHub
+cannot renew the certificate. The `CNAME` file in the root is what tells GitHub
+which domain this is, so it must not be deleted. The old address,
+`andreramolivaz.github.io/anna-merlin`, sends people on to the new one.
+
+For search engines there are `sitemap.xml` (written by `build-site.py`),
+`robots.txt`, a `canonical` line and a description in every page, and in
+`index.html` and `cv.html` a few lines of data that say who Anna is.
 
 ## The mark
 

@@ -18,7 +18,7 @@ from content import PROJECTS, EXPLORATIONS, WELCOME
 
 ROOT = sys.argv[1]
 IMG = os.path.join(ROOT, "assets", "img")
-SITE = "https://andreramolivaz.github.io/anna-merlin/"   # change it with the domain
+SITE = "https://byannamerlin.com/"      # the CNAME file says the same
 
 TABS = [("index.html", "home"), ("works.html", "works"),
         ("explorations.html", "explorations"), ("cv.html", "cv")]
@@ -157,8 +157,10 @@ def card(title, desc, page, shot):
     """What a link shows when it is sent to somebody.
 
     WhatsApp, LinkedIn and the rest read these lines and nothing else, and
-    they want whole addresses. The pictures are made by make-cards.py."""
-    return (f'  <meta property="og:type" content="website">\n'
+    they want whole addresses. The pictures are made by make-cards.py. The
+    first line is for search engines: which address of this page counts."""
+    return (f'  <link rel="canonical" href="{SITE}{page}">\n'
+            f'  <meta property="og:type" content="website">\n'
             f'  <meta property="og:site_name" content="Anna Merlin">\n'
             f'  <meta property="og:title" content="{title}">\n'
             f'  <meta property="og:description" content="{desc}">\n'
@@ -247,7 +249,10 @@ def index_page(where):
       </li>""")
     name = where["name"]
     said = f"{name.capitalize()} by Anna Merlin."
-    return (head(f"{name} — Anna Merlin", said, ["site.css", "works.css"], where["page"],
+    listed = ", ".join(p["title"] for p in where["items"])
+    found = (f"{'Architecture and interior design projects' if where is WORKS else 'Workshops, objects and material studies'}"
+             f" by Anna Merlin: {listed}.")
+    return (head(f"{name} — Anna Merlin", found, ["site.css", "works.css"], where["page"],
                  card(f"{name} — Anna Merlin", said, where["page"],
                       "home" if where is WORKS else name)) +
             '\n  <main class="works-page is-index">\n    <ul class="works-grid">\n' +
@@ -267,8 +272,12 @@ def facts(p):
 def project_page(where, p):
     opens = p["blocks"][0]                   # should a film ever stand first
     still = poster(opens[1]) if opens[0] == "film" else None
-    year = dict(p["facts"])["year"] if "facts" in p else p["year"]
-    out = [head(f"{p['title']} — Anna Merlin", f"{p['title']}, {line(p)}.",
+    known = dict(p["facts"]) if "facts" in p else p
+    year = known["year"]
+    where_ = f", {known['place']}" if known.get("place") else ""
+    found = (f"{p['title']}: {line(p)}, {year}{where_}. "     # what a search engine shows
+             f"From the portfolio of Anna Merlin, architectural designer.")
+    out = [head(f"{p['title']} — Anna Merlin", found,
                 ["site.css", "works.css"], where["page"],
                 card(f"{p['title']} — Anna Merlin", f"{line(p)}, {year}.",
                      address(where, p), p["slug"]), still)]
@@ -369,5 +378,12 @@ if __name__ == "__main__":
         for p in where["items"]:
             write(address(where, p), project_page(where, p))
     write(os.path.join("assets", "js", "plates.js"), plates_js())
+
+    # the list of the pages, for search engines (robots.txt says where it is)
+    pages = ["", "works.html", *(address(WORKS, p) for p in PROJECTS),
+             "explorations.html", *(address(EXPLORED, p) for p in EXPLORATIONS), "cv.html"]
+    write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n'
+          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+          "".join(f"  <url><loc>{SITE}{p}</loc></url>\n" for p in pages) + "</urlset>\n")
     print(f"{len(PROJECTS)} projects, {len(EXPLORATIONS)} explorations, "
           f"their two indexes and the field")
