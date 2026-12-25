@@ -214,6 +214,14 @@ does not know the idea just opens the page, and so does one that has been
 asked for less motion. The home page takes no part: its first frame belongs to
 the signature.
 
+Every project therefore opens on the picture of its cover. Where that one is a
+square or a portrait (`nhà`, `harvest hub`) it would be taller than a laptop's
+window on its own, so it stands beside another, first of the two; on a phone it
+is still one picture, then the words, then the other.
+
+Pictures side by side are always as tall as each other: each takes the width
+its shape asks for (`level()` in `assets/build-site.py`).
+
 ## A drawing, close up
 
 `assets/js/closer.js`. Any picture on a project page opens on a tap at a size

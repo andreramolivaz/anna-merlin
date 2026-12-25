@@ -16,6 +16,11 @@ Her wording stands as written.
 #   ("one",  stem, caption, note)         one picture, full width
 #   ("duo",  [stem, stem], caption, note) two side by side, one caption
 #   ("row",  [(stem, caption), ...])      two side by side, a caption each
+#
+# The first block of every project opens on the picture of its cover: it is the
+# one that grows out of the index when the cover is tapped. Where that picture is
+# a square or a portrait, too tall to fill a laptop on its own, it stands in a
+# "row" with another, and comes first.
 #   ("para", text)                        a paragraph of hers between plates
 
 PROJECTS = [
@@ -181,6 +186,8 @@ PROJECTS = [
        "relationship between the community and the water and allow for a secure future "
        "amidst the climate catastrophes.",
   blocks=[
+    ("row", [("nha-05", "photoshop render collage"),
+             ("nha-04", "modular platform assembly")]),
     ("one", "nha-01", "spatial agency",
      "Studying the existing floating market behaviour."),
     ("one", "nha-02", "social community",
@@ -188,8 +195,6 @@ PROJECTS = [
      "being left with only pollution."),
     ("one", "nha-03", "abiotic factor",
      "Rising sea levels: by 2150 the Mekong Delta will be fully submerged."),
-    ("row", [("nha-04", "modular platform assembly"),
-             ("nha-05", "photoshop render collage")]),
     ("one", "nha-06", "site plan", None),
     ("one", "nha-07", "section a–a",
      "The floating village is composed of interconnected systems that together form a "
@@ -212,12 +217,12 @@ PROJECTS = [
        "a place to work: it acts as a hub for local sustainability, community engagement "
        "and urban renewal.",
   blocks=[
+    ("row", [("harvest-hub-07", "physical model made from basswood and 3d print"),
+             ("harvest-hub-04", "physical model")]),
     ("duo", ["harvest-hub-01", "harvest-hub-02"], "concept sketches", None),
-    ("one", "harvest-hub-03", "concept sketch", None),
-    ("one", "harvest-hub-04", "physical model", None),
+    ("row", [("harvest-hub-03", "concept sketch"),
+             ("harvest-hub-06", "exploded axo")]),
     ("one", "harvest-hub-05", "long perspective section", None),
-    ("row", [("harvest-hub-06", "exploded axo"),
-             ("harvest-hub-07", "physical model made from basswood and 3d print")]),
   ]),
 
  dict(

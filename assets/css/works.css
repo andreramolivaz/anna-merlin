@@ -143,7 +143,7 @@ html.works, html.works body { height: auto; overflow: visible; }
 @view-transition { navigation: auto; }
 @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
 
-.opens li:first-child figure > picture:first-child > img,
+.opens li:first-child > figure:first-child > picture:first-child > img,
 .opens li:first-child .film { view-transition-name: opening; }
 
 ::view-transition-old(opening),
@@ -180,13 +180,15 @@ html.works, html.works body { height: auto; overflow: visible; }
   background: center / 100% 100% no-repeat;
 }
 
-/* a pair: either one caption under both, or a caption each */
+/* A pair: either one caption under both, or a caption each. Each picture takes
+   the width its shape asks for, so the two are exactly as tall as each other
+   (`level()` in build-site.py works it out). */
 .project-plates .duo,
 .project-plates .row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: var(--level, 1fr 1fr);
   gap: clamp(10px, 1.8vw, 24px);
-  align-items: end;
+  align-items: start;
 }
 
 .project-plates .duo figcaption { grid-column: 1 / -1; }
@@ -213,26 +215,21 @@ html.works, html.works body { height: auto; overflow: visible; }
   line-height: 1.7;
 }
 
-/* On a laptop the picture above it runs the whole page, and a line that stays
-   on the left leaves the rest of it empty. The label keeps the left edge and
-   the sentence takes the right half: the same two columns, the same size and
-   the same justified setting as the project's own text. */
+/* On a laptop the picture above it runs the whole page, and so does the line:
+   one row from edge to edge, at the size of the project's own text. What does
+   not fit in one row is set as that text is, in the same two columns. */
 @media (min-width: 700px) {
-  .project-plates .noted {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    column-gap: clamp(30px, 4.4vw, 60px);
-    align-items: baseline;
-    margin-top: 12px;
-  }
-
-  .noted .plate-note {
-    margin: 0;
+  .plate-note {
     font-size: clamp(14.5px, 1.8vw, 17.5px);
     line-height: 1.8;
     text-align: justify;
     hyphens: auto;
     -webkit-hyphens: auto;
+  }
+
+  .plate-note.long {
+    columns: 2 21rem;
+    column-gap: clamp(30px, 4.4vw, 60px);
   }
 }
 
@@ -305,6 +302,17 @@ html.works, html.works body { height: auto; overflow: visible; }
      to one column, because those are meant to be read */
   .project-plates .duo,
   .project-plates .row { grid-template-columns: 1fr; }
+
+  /* a project that opens on two pictures: here too it is one picture, then
+     the words, then the other */
+  .opens-on-two { display: flex; flex-direction: column; }
+  .opens-on-two > .back { align-self: flex-start; }
+  .opens-on-two > .opens,
+  .opens-on-two > .opens > .row { display: contents; }
+  .opens-on-two > .opens figure:first-child { margin-bottom: 24px; }
+  .opens-on-two > .project-note { order: 1; }
+  .opens-on-two > .opens figure + figure { order: 2; margin-bottom: 28px; }
+  .opens-on-two > .project-plates:not(.opens) { order: 3; }
 
   .project-head {
     grid-template-columns: 1fr;

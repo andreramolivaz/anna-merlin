@@ -38,7 +38,17 @@ def size(stem):
 # square of 113 pixels.
 COVER = "(max-width: 600px) 29.5vw, (max-width: 1360px) 30.6vw, 416px"
 PLATE = "(max-width: 615px) calc(100vw - 32px), (max-width: 1360px) 95vw, 1288px"
-PAIR = "(max-width: 560px) calc(100vw - 32px), (max-width: 1360px) 47vw, 634px"
+
+
+def level(stems):
+    """Two side by side take the width their shape asks for, so that they end
+    up exactly as tall as each other. Returns the columns, and for each picture
+    the width it is drawn at."""
+    shape = [size(s)[0] / size(s)[1] for s in stems]
+    part = [n / sum(shape) for n in shape]
+    cols = " ".join(f"{100 * n:.4g}fr" for n in part)
+    return cols, [f"(max-width: 560px) calc(100vw - 32px), (max-width: 1360px) "
+                  f"{94 * n:.3g}vw, {1268 * n:.0f}px" for n in part]
 
 
 def widths(stem):
@@ -123,10 +133,10 @@ def film(stem, cap):
 def caption(text, note):
     out = ""
     if text:
-        noted = ' class="noted"' if note else ''
-        out += f'\n      <figcaption{noted}>{text}'
-        if note:
-            out += f'<span class="plate-note">{note}</span>'
+        out += f'\n      <figcaption>{text}'
+        if note:                        # what does not fit on one line, in two columns
+            long = " long" if len(note) > 170 else ""
+            out += f'<span class="plate-note{long}">{note}</span>'
         out += '</figcaption>'
     elif note:
         out += f'\n      <figcaption><span class="plate-note">{note}</span></figcaption>'
@@ -228,7 +238,7 @@ def project_page(p):
                 card(f"{p['title']} — Anna Merlin", f"{p['studio_line']}, {p['year']}.",
                      f"work-{p['slug']}.html", p["slug"]), still)]
     out.append(f"""
-  <main class="works-page">
+  <main class="works-page{' opens-on-two' if opens[0] == 'row' else ''}">
 
     <a class="back" href="works.html">&larr; all works</a>
 
@@ -264,15 +274,18 @@ def project_page(p):
       </figure></li>""")
         elif block[0] == "duo":
             _, stems, cap, note = block
-            imgs = "\n        ".join(shown(s, cap or p["title"], PAIR) for s in stems)
-            out.append(f"""      <li><figure class="duo">
+            cols, wide = level(stems)
+            imgs = "\n        ".join(shown(s, cap or p["title"], w)
+                                    for s, w in zip(stems, wide))
+            out.append(f"""      <li><figure class="duo" style="--level: {cols}">
         {imgs}{caption(cap, note)}
       </figure></li>""")
         elif block[0] == "row":
+            cols, wide = level([s for s, _ in block[1]])
             figs = "\n        ".join(
-                f'<figure>{shown(s, c, PAIR)}{caption(c, None)}</figure>'
-                for s, c in block[1])
-            out.append(f"""      <li class="row">
+                f'<figure>{shown(s, c, w)}{caption(c, None)}</figure>'
+                for (s, c), w in zip(block[1], wide))
+            out.append(f"""      <li class="row" style="--level: {cols}">
         {figs}
       </li>""")
         elif block[0] == "film":
