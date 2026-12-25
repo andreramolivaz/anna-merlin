@@ -17,7 +17,12 @@
        script because search engines run scripts and the apps that show a
        preview of a link do not: they would write it under her name. -->
   <script>
-    document.head.insertAdjacentHTML("beforeend", '<meta name="description" content="Portfolio of Anna Merlin, architectural designer in Los Angeles: models, drawings and renders of architecture and interiors.">');
+    (function (d) {
+      d.name = "description";
+      d.content = "Portfolio of Anna Merlin, architectural designer in Los Angeles: " +
+                  "models, drawings and renders of architecture and interiors.";
+      document.head.appendChild(d);
+    })(document.createElement("meta"));
   </script>
   <link rel="canonical" href="https://byannamerlin.com/">
   <!-- the name of the site and whose it is, for search engines -->
