@@ -223,22 +223,33 @@ finger or the mouse moves it, and a tap, the cross or Escape puts it back.
 
 ## How the field moves
 
-`assets/js/gallery.js`. The plates sit on an endless plane: each one lives
+`assets/js/gallery.js`. The plates lie on one endless sheet: each one lives
 inside a tile larger than the window, and every frame its position is folded
-back into that tile, so the plane seams up beyond the edge of the screen.
+back into that tile, so the sheet seams up beyond the edge of the screen.
+
+It is laid out in columns with the same gap everywhere, so no plate ever
+covers another, and every plate takes the same area whatever its shape. They
+are dealt like a chessboard, photographs and renders on one colour and line
+drawings on the other: which one lands where is new at every visit, that the
+page is balanced is not.
+
+The sheet travels by itself, a little faster on a laptop than on a phone, in a
+direction drawn at every visit, and keeps bending slightly one way and the
+other. A hand can take hold of it whenever it likes; when it lets go the sheet
+runs on, and keeps the way it was sent.
 
 The numbers to turn are in `TUNE`, at the top:
 
-    depths    how far each depth follows the gesture
-    pull      push from the pointer
-    ease      how softly the plane chases
-    drift     slow wander when nobody is touching
-    friction  tail after a drag
-    tile      tile size against the window — this is the air
-    tall      cap on a plate's height, as a multiple of its width
+    size      a plate's side: so many px plus a share of the window
+    range     the least and the most that can be
+    phone     on a phone, a share of the screen's width instead
+    air       the space around a plate, against its side
+    speed     px a second when nobody is touching, plus a share of the window
+    turn      how fast it may wander off its line
+    glide     seconds a push takes to die down
     grain     source pixels per css pixel, at least
 
-Want it busier? Lower `tile`. Want more empty space? Raise it.
+Want it busier? Lower `air`. Want more empty space? Raise it.
 
 `w` and `h` in `plates.js` are the real pixel dimensions of the file, and
 they are not decoration: a plate is never shown wider than `w / TUNE.grain`,
@@ -262,12 +273,13 @@ it was doing.
 
 ## What responds to what
 
-Pointer toward an edge and the field drifts the other way. Drag, with a tail.
-Wheel. Arrow keys. Click or tap a plate to open it full size; Escape, the
-cross, or a click outside closes it.
+Drag it, and it stays under the hand point for point. Two fingers on a
+trackpad, a wheel, the arrow keys. Click or tap a plate to open it full size;
+Escape, the cross, or a click outside closes it. A pointer that is only passing
+over does nothing at all: nothing moves towards it, nothing fades.
 
 Tabbing moves between plates, and the focused one is carried to the middle of
-the field on its own.
+the field and waits there.
 
 Anyone who has asked their system to reduce motion doesn't get the automatic
 drift: the field only moves when they move it.

@@ -10,6 +10,7 @@ html.intro-up .stage { visibility: hidden; }
   position: fixed;
   inset: 0;
   overflow: hidden;
+  overflow: clip;          /* nor scrolled by a browser chasing the focus */
   background: var(--paper);
   cursor: grab;
   touch-action: none;
@@ -18,7 +19,7 @@ html.intro-up .stage { visibility: hidden; }
 }
 
 .stage.is-ready { opacity: 1; }
-.stage.is-dragging { cursor: grabbing; }
+.stage.is-dragging, .stage.is-dragging .plate { cursor: grabbing; }
 
 .plate {
   position: absolute;
@@ -40,7 +41,6 @@ html.intro-up .stage { visibility: hidden; }
   display: block;
   width: 100%;
   height: auto;
-  transition: opacity 380ms ease;
 }
 
 /* Nothing blends at paint time any more. Anything that stood on a white
@@ -52,10 +52,6 @@ html.intro-up .stage { visibility: hidden; }
    assets/bake-paper.py is what does it. */
 
 .plate:focus-visible { outline: 1px solid var(--ink); outline-offset: 10px; }
-
-/* one plate under the cursor, the rest step back */
-.stage.is-hovering .plate img { opacity: .38; }
-.stage.is-hovering .plate.is-hot img { opacity: 1; }
 
 /* =========================================================
    full view
