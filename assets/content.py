@@ -133,6 +133,9 @@ PROJECTS = [
        "certain moments, these planes touch — either meeting the ground for structural "
        "clarity or reaching down to the sea floor to create visual and spatial anchors.",
   blocks=[
+    # The model is what stands on the index, so it is what the page opens on;
+    # the same photograph used to come again further down.
+    ("one", "topo-on-topo-model", "physical model made from mdf, resin, 3d print", None),
     # Twelve silent seconds built from the two plans themselves: they lie
     # flat, the view tilts, and the roof plane lifts off the ground plane.
     # The project is two interdependent planes, so the motion says what the
@@ -152,7 +155,6 @@ PROJECTS = [
      "which can be added or adapted as needed."),
     ("row", [("topo-on-topo-03", "program density diagram"),
              ("topo-on-topo-04", "topography diagram")]),
-    ("one", "topo-on-topo-05", "physical model made from mdf, resin, 3d print", None),
     ("one", "topo-on-topo-06", "section a–a", None),
     ("one", "topo-on-topo-07", "section b–b", None),
   ]),
