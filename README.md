@@ -17,7 +17,7 @@ Pages otherwise runs the repo through Jekyll.
 | `work-<slug>.html` | one project each, seven of them |
 | `explorations.html` | the index of explorations, on the same grid |
 | `exploration-<slug>.html` | one each: bamboo u, bench, plaster & moss |
-| `cv.html` | the cv on one sheet: on a laptop all of it stands in the window |
+| `cv.html` | who she is, and at the foot of the window how to reach her |
 
 The project pages, the explorations and their two indexes are **generated**,
 not hand-written, because ten pages that have to agree with one another drift

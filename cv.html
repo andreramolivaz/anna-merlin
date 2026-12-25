@@ -59,14 +59,12 @@
 
   <main class="about-page">
 
-    <!-- One sheet, read in one look: who she is on the left, then what she has
-         studied and where she has worked. On a laptop all of it is in the
-         window; on a phone the parts follow one another in the order a cv is
-         read (about.css says which). -->
+    <!-- Who she is, and at the foot of the window the three ways to reach her:
+         nothing to scroll for, on a laptop or on a phone (about.css). -->
     <div class="who">
       <img class="portrait" src="assets/img/anna.jpg"
            srcset="assets/img/anna-sm.jpg 300w, assets/img/anna.jpg 560w"
-           sizes="(max-width: 900px) min(36vw, 230px), (max-width: 1360px) 25vw, 330px"
+           sizes="(max-width: 900px) min(36vw, 230px), (max-width: 1333px) 22.5vw, 300px"
            width="560" height="700" alt="Anna Merlin">
       <h1 class="about-name">
         <!-- Her signature, the same vector as the intro — the mark itself
@@ -93,121 +91,20 @@
       </div>
     </div>
 
-    <div class="column">
-      <section class="part education">
-        <h2>education</h2>
-        <ul class="entries">
-          <li class="entry">
-            <p class="what" data-label="UCLA Architecture and Urban Design"><span class="typed">UCLA Architecture and Urban Design</span></p>
-            <p class="role">Master of Architecture</p>
-            <p class="when">2025 — 2028</p>
-            <p class="city">Los Angeles</p>
-          </li>
-          <li class="entry">
-            <p class="what" data-label="Parsons School of Design"><span class="typed">Parsons School of Design</span></p>
-            <p class="role">Bachelor of Fine Arts, Interior Design</p>
-            <p class="when">2022 — 2025</p>
-            <p class="city">New York</p>
-          </li>
-          <li class="entry">
-            <p class="what" data-label="British International School"><span class="typed">British International School</span></p>
-            <p class="role">International Baccalaureate Diploma</p>
-            <p class="when">2020</p>
-            <p class="city">Ho Chi Minh City</p>
-          </li>
-        </ul>
-      </section>
-
-      <section class="part workshops">
-        <h2>workshops</h2>
-        <ul class="entries">
-          <li class="entry">
-            <p class="what" data-label="Bamboo U"><span class="typed">Bamboo U</span></p>
-            <p class="role">Build &amp; Design Course</p>
-            <p class="when">2025</p>
-            <p class="city">Bali</p>
-          </li>
-          <li class="entry">
-            <p class="what" data-label="Central Saint Martins"><span class="typed">Central Saint Martins</span></p>
-            <p class="role">Portfolio Development, University of the Arts London</p>
-            <p class="when">2018</p>
-            <p class="city">London</p>
-          </li>
-        </ul>
-      </section>
-
-      <section class="part contact">
-        <h2>contact</h2>
-        <ul class="reach">
-          <li><a href="mailto:annamerlin01@gmail.com">annamerlin01@gmail.com</a></li>
-          <li><a href="https://www.linkedin.com/in/anna-merlin-75164818b"
-                 target="_blank" rel="noopener">LinkedIn</a></li>
-          <li><a href="https://instagram.com/byannamerlin"
-                 target="_blank" rel="noopener">Instagram</a></li>
-        </ul>
-      </section>
-    </div>
-
-    <div class="column">
-      <section class="part experience">
-        <h2>experience</h2>
-        <ul class="entries">
-          <li class="entry">
-            <p class="what" data-label="Moore Ruble Yudell"><span class="typed">Moore Ruble Yudell</span></p>
-            <p class="role">Architectural Intern, then Summer Intern</p>
-            <p class="when">2026</p>
-            <p class="city">Los Angeles</p>
-          </li>
-          <li class="entry">
-            <p class="what" data-label="Starck"><span class="typed">Starck</span></p>
-            <p class="role">Architectural Intern</p>
-            <p class="when">2024</p>
-            <p class="city">Paris</p>
-          </li>
-          <li class="entry">
-            <p class="what" data-label="Wid Chapman Architects"><span class="typed">Wid Chapman Architects</span></p>
-            <p class="role">Architecture &amp; Interior Design Intern</p>
-            <p class="when">2024</p>
-            <p class="city">New York</p>
-          </li>
-          <li class="entry">
-            <p class="what" data-label="Malherbe"><span class="typed">Malherbe</span></p>
-            <p class="role">Interior Design Intern</p>
-            <p class="when">2023</p>
-            <p class="city">Paris</p>
-          </li>
-          <li class="entry">
-            <p class="what" data-label="Sirhalo"><span class="typed">Sirhalo</span></p>
-            <p class="role">Interior Architecture Intern</p>
-            <p class="when">2022</p>
-            <p class="city">Ho Chi Minh City</p>
-          </li>
-          <li class="entry">
-            <p class="what" data-label="A&amp;D Vanessa Faivre"><span class="typed">A&amp;D Vanessa Faivre</span></p>
-            <p class="role">Interior Design Intern</p>
-            <p class="when">2022</p>
-            <p class="city">Paris</p>
-          </li>
-        </ul>
-      </section>
-
-      <section class="part software">
-        <h2>software</h2>
-        <!-- Taken from what the drawings in the portfolio were plainly made
-             with. Anna: correct this list, it is a guess from the work. -->
-        <ul class="softwares">
-          <li>Rhinoceros 3D</li>
-          <li>Grasshopper</li>
-          <li>AutoCAD</li>
-          <li>Revit</li>
-          <li>Enscape</li>
-          <li>V-Ray</li>
-          <li>Adobe Photoshop</li>
-          <li>Adobe Illustrator</li>
-          <li>Adobe InDesign</li>
-        </ul>
-      </section>
-    </div>
+    <ul class="reach" aria-label="contact">
+      <li><a href="mailto:annamerlin01@gmail.com">
+        <span class="label">contact</span>
+        <span class="what" data-label="annamerlin01@gmail.com"><span class="typed">annamerlin01@gmail.com</span></span>
+      </a></li>
+      <li><a href="https://www.linkedin.com/in/anna-merlin-75164818b" target="_blank" rel="noopener">
+        <span class="label">LinkedIn</span>
+        <span class="what" data-label="Anna Merlin"><span class="typed">Anna Merlin</span></span>
+      </a></li>
+      <li><a href="https://instagram.com/byannamerlin" target="_blank" rel="noopener">
+        <span class="label">Instagram</span>
+        <span class="what" data-label="@byannamerlin"><span class="typed">@byannamerlin</span></span>
+      </a></li>
+    </ul>
 
   </main>
 
