@@ -6,11 +6,60 @@
    compositing, no layout, nothing competing for the main thread. */
 html.intro-up .stage { visibility: hidden; }
 
-/* Not `fixed`, though it fills the window and the page does not scroll. Safari
-   paints the strip behind its own bar with the colour of whatever is fixed at
-   that edge; when the signature leaves and finds another fixed layer as large
-   as the window, it keeps the colour it had. On an iPhone the brown of the
-   signature stayed at the foot of the page for good. */
+/* --- one ground, edge to edge ------------------------------------- */
+
+/* An iPhone leaves a strip above the page and one below it, behind its own
+   bars, and paints them itself. If something is `fixed` at that edge they take
+   its colour, and let go of it only once it is gone: when the signature faded
+   the two strips stayed brown for half a second more, and the lower one for
+   good. If nothing is, they show the page's own background, frame by frame.
+
+   So on this page, which does not scroll, nothing that reaches an edge is
+   fixed, and the ground itself goes from the brown of the signature to paper,
+   in the time and on the curve the signature takes to leave (intro.css): the
+   strips and the page change as one. What lies under the signature is paper
+   all along. */
+html {
+  background: var(--paper);
+  transition: background-color 520ms cubic-bezier(.22, 1, .36, 1);
+}
+html.intro-up { background: var(--brown); transition: none; }
+body { background: none; }
+body::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  height: 100dvh;
+  background: var(--paper);
+}
+.site-header { position: absolute; }
+
+/* The signature's own brown leaves by its colour, not by its opacity: an
+   opacity is handed to another part of the browser and runs a frame or two
+   ahead of the ground, and the strips would trail behind the page again. This
+   way the two are worked out together and painted together. What is still
+   written, if somebody taps to skip, fades on its own. */
+main.intro {
+  position: absolute;
+  height: 100dvh;
+  transition:
+    background-color 520ms cubic-bezier(.22, 1, .36, 1),
+    transform 520ms cubic-bezier(.22, 1, .36, 1);
+}
+main.intro.is-leaving {
+  opacity: 1;
+  background-color: rgba(136, 124, 110, 0);      /* --brown, gone */
+}
+main.intro .signature { transition: opacity 520ms cubic-bezier(.22, 1, .36, 1); }
+main.intro.is-leaving .signature { opacity: 0; }
+
+/* Leaving, it shrinks a little. Between two strips that showed as a thin
+   frame around the page, so where there are strips it stays its size. */
+@media (max-width: 760px), (hover: none) {
+  main.intro.is-leaving { transform: none; }
+}
+
 .stage {
   position: absolute;
   inset: 0;

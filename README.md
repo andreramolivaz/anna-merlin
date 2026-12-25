@@ -101,6 +101,18 @@ set), twelve plates carried `mix-blend-mode: multiply` (the page colour is
 baked into the files instead), and the fade animated a `filter: blur()`
 (opacity and transform do the same job on the compositor).
 
+## The strips behind an iPhone's bars
+
+Safari leaves a strip above the page and one below it, behind its own bars,
+and colours them itself. A layer that is `fixed` at that edge lends the strip
+its colour, and the strip keeps it until the layer is gone. With nothing fixed
+there it shows the page's own background, frame by frame.
+
+So on the home page nothing that reaches an edge is `fixed`, and the ground
+goes from brown to paper as the background of `html`, together with the
+signature's own (top of `gallery.css`). The two share one duration and one
+curve: change one and change the other.
+
 ## Pictures
 
 `assets/build-images.py` turns the originals into what the site serves. It
