@@ -18,6 +18,7 @@ from content import PROJECTS, EXPLORATIONS, WELCOME
 
 ROOT = sys.argv[1]
 IMG = os.path.join(ROOT, "assets", "img")
+SITE = "https://andreramolivaz.github.io/anna-merlin/"   # change it with the domain
 
 TABS = [("index.html", "home"), ("works.html", "works"),
         ("explorations.html", "explorations"), ("cv.html", "cv")]
@@ -131,7 +132,27 @@ def caption(text, note):
     return out
 
 
-def head(title, desc, css, current, still=None):
+def card(title, desc, page, shot):
+    """What a link shows when it is sent to somebody.
+
+    WhatsApp, LinkedIn and the rest read these lines and nothing else, and
+    they want whole addresses. The pictures are made by make-cards.py."""
+    return (f'  <meta property="og:type" content="website">\n'
+            f'  <meta property="og:site_name" content="Anna Merlin">\n'
+            f'  <meta property="og:title" content="{title}">\n'
+            f'  <meta property="og:description" content="{desc}">\n'
+            f'  <meta property="og:url" content="{SITE}{page}">\n'
+            f'  <meta property="og:image" content="{SITE}assets/img/og/{shot}.jpg">\n'
+            f'  <meta property="og:image:width" content="1200">\n'
+            f'  <meta property="og:image:height" content="630">\n'
+            f'  <meta name="twitter:card" content="summary_large_image">\n')
+
+
+def scripts(*names):
+    return "".join(f'  <script src="assets/js/{n}.js" defer></script>\n' for n in names)
+
+
+def head(title, desc, css, current, sent, still=None):
     nav = "\n".join(
         f'      <a class="nav-item" href="{href}" data-label="{label}"'
         f'{" aria-current=\"page\"" if href == current else ""}>\n'
@@ -154,7 +175,7 @@ def head(title, desc, css, current, still=None):
   <link rel="manifest" href="site.webmanifest">
   <title>{title}</title>
   <meta name="description" content="{desc}">
-
+{sent}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!-- non-blocking: the page paints in the fallback face and swaps when
@@ -188,11 +209,12 @@ def works_page():
         </a>
       </li>""")
     return (head("works — Anna Merlin", "Works by Anna Merlin.",
-                 ["site.css", "works.css"], "works.html") +
+                 ["site.css", "works.css"], "works.html",
+                 card("works — Anna Merlin", "Works by Anna Merlin.", "works.html", "home")) +
             '\n  <main class="works-page">\n    <ul class="works-grid">\n' +
             "\n".join(cards) +
             "\n    </ul>\n  </main>\n"
-            '\n  <script src="assets/js/ahead.js" defer></script>\n</body>\n</html>\n')
+            "\n" + scripts("tabs", "opening", "ahead") + "</body>\n</html>\n")
 
 
 # -------------------------------------------------------- a single project
@@ -201,7 +223,9 @@ def project_page(p):
     opens = p["blocks"][0]                   # a film stands first on one page
     still = poster(opens[1]) if opens[0] == "film" else None
     out = [head(f"{p['title']} — Anna Merlin", f"{p['title']}, {p['studio_line']}.",
-                ["site.css", "works.css"], "works.html", still)]
+                ["site.css", "works.css"], "works.html",
+                card(f"{p['title']} — Anna Merlin", f"{p['studio_line']}, {p['year']}.",
+                     f"work-{p['slug']}.html", p["slug"]), still)]
     out.append(f"""
   <main class="works-page">
 
@@ -217,9 +241,7 @@ def project_page(p):
       </dl>
     </div>
 
-    <p class="project-note">{p['text']}</p>
-
-    <ul class="project-plates">""")
+    <ul class="project-plates opens">""")
 
     seen = 1 if still else 0                 # the first two come with the page
 
@@ -228,7 +250,13 @@ def project_page(p):
         seen += 1
         return picture(stem, alt, sizes, now=seen <= 2, first=seen == 1)
 
-    for block in p["blocks"]:
+    for n, block in enumerate(p["blocks"]):
+        if n == 1:                           # the first picture, then the words
+            out.append(f"""    </ul>
+
+    <p class="project-note">{p['text']}</p>
+
+    <ul class="project-plates">""")
         if block[0] == "one":
             _, stem, cap, note = block
             out.append(f"""      <li><figure>{shown(stem, cap or p['title'], PLATE)}{caption(cap, note)}
@@ -253,11 +281,10 @@ def project_page(p):
         elif block[0] == "para":
             out.append(f'      <li class="said"><p>{block[1]}</p></li>')
 
+    films = ["film"] if any(b[0] == "film" for b in p["blocks"]) else []
     out.append("    </ul>\n\n  </main>\n")
-    if any(b[0] == "film" for b in p["blocks"]):
-        out.append('  <script src="assets/js/film.js" defer></script>')
-    out.append('  <script src="assets/js/ahead.js" defer></script>')
-    out.append("\n</body>\n</html>\n")
+    out.append(scripts("tabs", "opening", "closer", *films, "ahead"))
+    out.append("</body>\n</html>\n")
     return "\n".join(out)
 
 
@@ -268,7 +295,9 @@ def explorations_page():
         f'      <li><span class="exp-name">{n}</span></li>' for n in EXPLORATIONS)
     return (head("explorations — Anna Merlin",
                  "Explorations by Anna Merlin.",
-                 ["site.css", "works.css"], "explorations.html") +
+                 ["site.css", "works.css"], "explorations.html",
+                 card("explorations — Anna Merlin", "Explorations by Anna Merlin.",
+                      "explorations.html", "home")) +
             f"""
   <main class="works-page">
     <h1 class="exp-title">explorations</h1>
@@ -278,7 +307,7 @@ def explorations_page():
     <p class="exp-note">Being photographed and drawn up. Back shortly.</p>
   </main>
 
-</body>
+{scripts("tabs")}</body>
 </html>
 """)
 

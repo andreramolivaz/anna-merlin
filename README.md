@@ -35,8 +35,20 @@ puts them:
     ("film", stem, caption, note)          a short silent loop, full width
     ("para", text)                         a paragraph of hers between plates
 
+The first block of a project stands above its text, whatever it is, so that a
+page opens on a picture.
+
 `cv.html` and `index.html` are hand-written and are not touched by the
 generator.
+
+## What a link shows
+
+WhatsApp, LinkedIn and mail read a few `og:` lines in the head of a page and
+show the picture they name. The generator writes them (`card()` in
+`build-site.py`); `index.html` and `cv.html` carry theirs by hand. The pictures
+are in `assets/img/og/`, cut by `assets/make-cards.py`: one for the site, one
+for each project. They need whole addresses, so when the site gets its own
+domain change `SITE` in `build-site.py` and the same lines in those two pages.
 
 ## The mark
 
@@ -185,6 +197,29 @@ reflows when the weight changes.
 
 Four tabs, and *explorations* is twelve letters, so below 430px the row gives
 up tracking before it gives up a tab.
+
+On a page that scrolls they step aside: off on the way down, back at the first
+move up, on a strip of the page colour (`assets/js/tabs.js`). They used to lie
+over whatever passed under them, and over a dark render nobody could read
+either.
+
+## From the index to a project
+
+The square that is tapped grows into the first picture of the project, and
+goes back into its place on the return. It is the browser's own page
+transition: both pages say they take part (`@view-transition` in `works.css`),
+and the two pictures carry the same name. `assets/js/opening.js` gives the name
+to the right cover, because only one at a time may have it. A browser that
+does not know the idea just opens the page, and so does one that has been
+asked for less motion. The home page takes no part: its first frame belongs to
+the signature.
+
+## A drawing, close up
+
+`assets/js/closer.js`. Any picture on a project page opens on a tap at a size
+that can be read: it fills the height of the screen and is never less than
+about twice what it was. The point under the finger stays under the finger, a
+finger or the mouse moves it, and a tap, the cross or Escape puts it back.
 
 ## How the field moves
 

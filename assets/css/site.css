@@ -132,6 +132,47 @@ picture > source { display: none; }
 
 .nav-item:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
 
+/* --- the tabs step aside ------------------------------------------ */
+
+/* Going down a page they slide off, so nothing lies over a picture or a
+   paragraph; the first move upwards brings them back, on a strip of the
+   page's own paper. `assets/js/tabs.js` says which way the page is going.
+   The home page does not scroll and has a veil of its own: it does not load
+   that script, and none of this applies there. */
+.steps-aside .site-header { transition: transform 360ms cubic-bezier(.22, 1, .36, 1); }
+
+.steps-aside .site-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--paper);
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.steps-aside.is-down .site-header::before { opacity: 1; }
+.steps-aside.tabs-away .site-header:not(:focus-within) { transform: translateY(-101%); }
+
+@media (prefers-reduced-motion: reduce) {
+  .steps-aside .site-header,
+  .steps-aside .site-header::before { transition-duration: 1ms; }
+}
+
+/* --- from one page to the next ------------------------------------- */
+
+/* The tabs stay where they are while the page changes under them. Which
+   pages take part is said in works.css and about.css; the home page does
+   not, because its first frame belongs to the signature. */
+.site-header { view-transition-name: tabs; }
+
+::view-transition-group(*) {
+  animation-duration: 600ms;
+  animation-timing-function: cubic-bezier(.32, .72, 0, 1);
+}
+::view-transition-old(root),
+::view-transition-new(root) { animation-duration: 300ms; }
+
 /* =========================================================
    foot of the page
    ========================================================= */

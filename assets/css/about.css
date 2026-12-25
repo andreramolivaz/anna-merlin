@@ -214,6 +214,10 @@ html.about, html.about body { height: auto; overflow: visible; }
 
 .reach a:focus-visible { outline: 1px solid var(--brown); outline-offset: 7px; }
 
+/* the page fades in over the one before it, as the works do */
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+
 @media (max-width: 760px) {
   .opening {
     grid-template-columns: 1fr;

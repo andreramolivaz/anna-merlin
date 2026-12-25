@@ -90,7 +90,7 @@ html.works, html.works body { height: auto; overflow: visible; }
   grid-template-columns: 1fr clamp(240px, 28vw, 380px);
   gap: clamp(18px, 4vw, 56px);
   align-items: end;
-  margin-bottom: clamp(24px, 4vw, 40px);
+  margin-bottom: clamp(20px, 2.4vw, 32px);
 }
 
 .project-title {
@@ -129,6 +129,27 @@ html.works, html.works body { height: auto; overflow: visible; }
 
 .project-note { margin: 0 0 clamp(34px, 5vw, 60px); }
 
+/* --- the picture first, then the words ------------------------------- */
+
+/* A project used to open on a full screen of text. Its first picture now
+   stands right under the title, and the square that was tapped on the index
+   is the one that grows into it: the browser carries it across from one page
+   to the other (`assets/js/opening.js` says which). Where it cannot, the
+   page simply opens. */
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+
+.opens li:first-child figure > picture:first-child > img,
+.opens li:first-child .film { view-transition-name: opening; }
+
+::view-transition-old(opening),
+::view-transition-new(opening) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  overflow: clip;
+}
+
 /* One picture to a row, in the order her document puts them, because a
    plan or a section is only worth showing if it can be read. Two go side
    by side where the document pairs them. */
@@ -140,6 +161,7 @@ html.works, html.works body { height: auto; overflow: visible; }
 
 .project-plates > li { margin: 0 0 clamp(28px, 4.4vw, 64px); }
 .project-plates figure { margin: 0; }
+.project-plates.opens > li { margin-bottom: clamp(24px, 3.2vw, 44px); }
 
 .project-plates img {
   display: block;
@@ -268,3 +290,55 @@ html.works, html.works body { height: auto; overflow: visible; }
 /* Only when it is handed back to the visitor, under reduced motion, does
    it get the room a control bar needs. */
 .film[controls] { background: var(--paper); }
+
+/* =========================================================
+   a drawing, close up (assets/js/closer.js)
+   ========================================================= */
+
+/* A plan drawn for a sheet a metre wide is 358 pixels wide on a phone. A tap
+   lays it on the page's own paper at a size that can be read, and a finger
+   (or the mouse) moves it about. */
+.project-plates img { cursor: zoom-in; }
+.project-plates img:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
+
+.closer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  visibility: hidden;
+  background: transparent;
+  transition: background-color 320ms ease, visibility 0s 320ms;
+}
+.closer.is-open { visibility: visible; background: var(--paper); transition-delay: 0s; }
+.closer-field {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  cursor: grab;
+}
+.closer-field::-webkit-scrollbar { display: none; }
+.closer-field.is-held { cursor: grabbing; }
+.closer-lay { display: grid; place-items: center; min-width: 100%; min-height: 100%; width: max-content; }
+.closer img { display: block; max-width: none; transform-origin: 0 0; -webkit-user-drag: none; user-select: none; }
+.closer-shut {
+  position: absolute;
+  z-index: 1;
+  top: calc(10px + env(safe-area-inset-top));
+  right: 12px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+  font: 300 25px/1 var(--font-sans);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+.closer.is-open .closer-shut { opacity: 1; transition-delay: 160ms; }
+.closer-shut:focus-visible { outline: 1px solid var(--ink); outline-offset: -4px; }
+@media (prefers-reduced-motion: reduce) { .closer, .closer-shut { transition-duration: 1ms; } }
