@@ -202,16 +202,38 @@ html.works, html.works body { height: auto; overflow: visible; }
   color: var(--ink-soft);
 }
 
-/* a line of hers under a caption: same size, set normally, so it reads as
-   a sentence rather than as more label */
+/* a line of hers under a caption: set normally, so it reads as a sentence
+   rather than as more label */
 .plate-note {
   display: block;
-  max-width: 62ch;
   margin-top: 6px;
   font-size: 13.5px;
   letter-spacing: 0;
   text-transform: none;
   line-height: 1.7;
+}
+
+/* On a laptop the picture above it runs the whole page, and a line that stays
+   on the left leaves the rest of it empty. The label keeps the left edge and
+   the sentence takes the right half: the same two columns, the same size and
+   the same justified setting as the project's own text. */
+@media (min-width: 700px) {
+  .project-plates .noted {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: clamp(30px, 4.4vw, 60px);
+    align-items: baseline;
+    margin-top: 12px;
+  }
+
+  .noted .plate-note {
+    margin: 0;
+    font-size: clamp(14.5px, 1.8vw, 17.5px);
+    line-height: 1.8;
+    text-align: justify;
+    hyphens: auto;
+    -webkit-hyphens: auto;
+  }
 }
 
 .back {
@@ -244,12 +266,25 @@ html.works, html.works body { height: auto; overflow: visible; }
   padding: 0;
   list-style: none;
   border-top: 1px solid rgba(23, 22, 20, .12);
-  max-width: 62ch;
 }
 
 .exp-list li {
   padding: clamp(14px, 2.2vw, 22px) 0;
   border-bottom: 1px solid rgba(23, 22, 20, .12);
+}
+
+/* On a laptop the three stand side by side, on the same three columns as the
+   works, so the page is used from edge to edge and their pictures will find
+   their place already there. */
+@media (min-width: 700px) {
+  .exp-list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    column-gap: clamp(9px, 1.7vw, 22px);
+    border-top: 0;
+  }
+
+  .exp-list li { border-top: 1px solid rgba(23, 22, 20, .26); border-bottom: 0; }
 }
 
 .exp-name {
@@ -259,7 +294,6 @@ html.works, html.works body { height: auto; overflow: visible; }
 
 .exp-note {
   margin: 0;
-  max-width: 62ch;
   font-size: 11px;
   letter-spacing: .19em;
   text-transform: uppercase;

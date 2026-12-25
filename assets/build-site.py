@@ -123,7 +123,8 @@ def film(stem, cap):
 def caption(text, note):
     out = ""
     if text:
-        out += f'\n      <figcaption>{text}'
+        noted = ' class="noted"' if note else ''
+        out += f'\n      <figcaption{noted}>{text}'
         if note:
             out += f'<span class="plate-note">{note}</span>'
         out += '</figcaption>'
