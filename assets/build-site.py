@@ -171,6 +171,12 @@ def card(title, desc, page, shot):
             f'  <meta name="twitter:card" content="summary_large_image">\n')
 
 
+# counts the visits, without cookies; the numbers are in the Cloudflare account that holds the domain
+COUNT = """  <!-- Cloudflare Web Analytics -->
+  <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "4d864083024c4ea5b5189b70199930b1"}'></script>
+"""
+
+
 def scripts(*names):
     return "".join(f'  <script src="assets/js/{n}.js" defer></script>\n' for n in names)
 
@@ -257,7 +263,7 @@ def index_page(where):
             '\n  <main class="works-page is-index">\n    <ul class="works-grid">\n' +
             "\n".join(cards) +
             "\n    </ul>\n  </main>\n"
-            "\n" + scripts("tabs", "opening", "ahead") + "</body>\n</html>\n")
+            "\n" + scripts("tabs", "opening", "ahead") + COUNT + "</body>\n</html>\n")
 
 
 # -------------------------------------------------------- what is behind
@@ -340,7 +346,7 @@ def project_page(where, p):
 
     films = ["film"] if any(b[0] == "film" for b in p["blocks"]) else []
     out.append(("    </ul>\n" if len(p["blocks"]) > 1 else words) + "\n  </main>\n")
-    out.append(scripts("tabs", "opening", "closer", *films, "ahead"))
+    out.append(scripts("tabs", "opening", "closer", *films, "ahead") + COUNT)
     out.append("</body>\n</html>\n")
     return "\n".join(out)
 
